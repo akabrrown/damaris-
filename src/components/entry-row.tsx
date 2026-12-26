@@ -45,6 +45,12 @@ export function EntryRow({ post, showKindLabel = true }: EntryRowProps) {
             &ldquo;
           </span>
 
+          {post.title?.trim() && (
+            <h2 className="font-serif text-xl sm:text-2xl font-medium text-ink mb-4">
+              {post.title}
+            </h2>
+          )}
+
           <blockquote className="font-serif text-xl sm:text-2xl text-ink leading-relaxed max-w-[46ch] mx-auto">
             {post.body_md}
           </blockquote>

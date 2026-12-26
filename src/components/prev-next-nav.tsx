@@ -39,7 +39,7 @@ export function PrevNextNav({ prev, next, sectionLabel }: PrevNextNavProps) {
               <span>Previous Piece</span>
             </span>
             <span className="font-serif text-sm text-muted group-hover:text-ink transition-colors mt-0.5 line-clamp-1">
-              {prev.title || 'Untitled'}
+              {prev.title?.trim() || (prev.kind === 'quote' ? 'Previous quote' : 'Untitled')}
             </span>
           </Link>
         ) : (
@@ -61,7 +61,7 @@ export function PrevNextNav({ prev, next, sectionLabel }: PrevNextNavProps) {
               />
             </span>
             <span className="font-serif text-sm text-muted group-hover:text-ink transition-colors mt-0.5 line-clamp-1">
-              {next.title || 'Untitled'}
+              {next.title?.trim() || (next.kind === 'quote' ? 'Next quote' : 'Untitled')}
             </span>
           </Link>
         ) : (

@@ -213,9 +213,11 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
                         Featured {KIND_METADATA[leadPiece.kind].singular}
                       </span>
 
-                      <h3 className="font-serif text-3xl sm:text-4xl text-ink font-normal leading-[1.14] tracking-tight group-hover:text-moss transition-colors duration-200">
-                        {leadPiece.title || 'Untitled'}
-                      </h3>
+                      {(leadPiece.kind !== 'quote' || leadPiece.title?.trim()) && (
+                        <h3 className="font-serif text-3xl sm:text-4xl text-ink font-normal leading-[1.14] tracking-tight group-hover:text-moss transition-colors duration-200">
+                          {leadPiece.title || 'Untitled'}
+                        </h3>
+                      )}
 
                       {leadPiece.kind === 'quote' ? (
                         <blockquote className="font-serif italic text-lg sm:text-xl text-ink/85 leading-relaxed">
@@ -346,9 +348,11 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
                                   </time>
                                 </div>
 
-                                <h4 className="font-serif text-xl sm:text-2xl text-ink font-medium leading-snug mb-2 group-hover:text-moss transition-colors">
-                                  {piece.title || 'Untitled'}
-                                </h4>
+                                {(piece.kind !== 'quote' || piece.title?.trim()) && (
+                                  <h4 className="font-serif text-xl sm:text-2xl text-ink font-medium leading-snug mb-2 group-hover:text-moss transition-colors">
+                                    {piece.title || 'Untitled'}
+                                  </h4>
+                                )}
 
                                 {piece.kind === 'quote' ? (
                                   <blockquote className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">

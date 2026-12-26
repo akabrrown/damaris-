@@ -54,6 +54,7 @@ export function PostEditor({
   const [id, setId] = useState(initialPost?.id || '');
   const [kind, setKind] = useState<PostKind>(initialPost?.kind || defaultKind);
   const [title, setTitle] = useState(initialPost?.title || '');
+  const [showQuoteTitle, setShowQuoteTitle] = useState(Boolean(initialPost?.title?.trim()));
   const [slug, setSlug] = useState(initialPost?.slug || '');
   const [isCustomSlug, setIsCustomSlug] = useState(Boolean(initialPost?.slug));
   const [bodyMd, setBodyMd] = useState(initialPost?.body_md || '');
@@ -72,7 +73,7 @@ export function PostEditor({
     if (!isCustomExcerpt) {
       setExcerpt(generateExcerpt(newBody, kind));
     }
-    if (kind === 'quote' && status !== 'published' && !isCustomSlug) {
+    if (kind === 'quote' && status !== 'published' && !isCustomSlug && (!showQuoteTitle || !title.trim())) {
       setSlug(generateSlug(newBody.slice(0, 60)));
     }
   };
@@ -538,11 +539,33 @@ export function PostEditor({
           </div>
         )}
 
-        {/* Title (for poems, stories, reflections) */}
-        {kind !== 'quote' && (
+        {/* Optional Title Toggle (Quotes only) */}
+        {kind === 'quote' && (
+          <label className="inline-flex items-center gap-2.5 text-sm text-ink cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={showQuoteTitle}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setShowQuoteTitle(checked);
+                if (!checked) {
+                  setTitle('');
+                  if (status !== 'published' && !isCustomSlug && bodyMd.trim()) {
+                    setSlug(generateSlug(bodyMd.slice(0, 60)));
+                  }
+                }
+              }}
+              className="h-4 w-4 accent-moss"
+            />
+            <span>Add a title to this quote (optional)</span>
+          </label>
+        )}
+
+        {/* Title (required for poems/stories/reflections, optional for quotes) */}
+        {(kind !== 'quote' || showQuoteTitle) && (
           <div>
             <label htmlFor="post-title" className="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
-              Title
+              {kind === 'quote' ? 'Quote Title (Optional)' : 'Title'}
             </label>
             <input
               type="text"
@@ -551,10 +574,11 @@ export function PostEditor({
               onChange={(e) => {
                 setTitle(e.target.value);
                 if (status !== 'published' && !isCustomSlug) {
-                  setSlug(generateSlug(e.target.value));
+                  const slugSource = e.target.value.trim() || (kind === 'quote' ? bodyMd.slice(0, 60) : '');
+                  if (slugSource) setSlug(generateSlug(slugSource));
                 }
               }}
-              placeholder="Title of piece"
+              placeholder={kind === 'quote' ? 'Optional title (hidden if left blank)' : 'Title of piece'}
               className="w-full px-4 py-3 bg-paper border border-ink text-ink font-serif text-2xl rounded-none focus:outline-2 focus:outline-moss"
             />
           </div>

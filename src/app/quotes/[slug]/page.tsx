@@ -21,9 +21,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPostBySlug('quote', slug);
   if (!post) return { title: 'Quote Not Found' };
 
-  const title = `Quote: "${post.body_md.slice(0, 50)}${post.body_md.length > 50 ? '…' : ''}"`;
+  const customTitle = post.title?.trim();
+  const title = customTitle || `Quote: "${post.body_md.slice(0, 50)}${post.body_md.length > 50 ? '…' : ''}"`;
   const description = post.body_md.slice(0, 160);
-  const ogImage = `/api/og?title=${encodeURIComponent(post.body_md.slice(0, 75))}&kind=quote`;
+  const ogImage = `/api/og?title=${encodeURIComponent(customTitle || post.body_md.slice(0, 75))}&kind=quote`;
 
   return {
     title,
@@ -105,6 +106,12 @@ export default async function QuoteDetailPage({ params }: PageProps) {
           >
             &ldquo;
           </span>
+
+          {post.title?.trim() && (
+            <h1 className="font-serif text-2xl sm:text-3xl font-medium text-ink mb-6">
+              {post.title}
+            </h1>
+          )}
 
           <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto">
             {post.body_md}
