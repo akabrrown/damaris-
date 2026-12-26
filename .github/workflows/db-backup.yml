@@ -1,0 +1,62 @@
+# Automated PostgreSQL Backup (Supabase)
+#
+# Setup (one-time in GitHub):
+#   Repo -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   Name:  DATABASE_URL
+#   Value: your Supabase Postgres connection string (use session/direct pooler URI)
+#
+# How to restore a downloaded .dump artifact:
+#   pg_restore --clean --if-exists --no-owner --no-privileges -d "$TARGET_DATABASE_URL" backup-YYYY-MM-DD.dump
+
+name: Database Backup
+
+on:
+  schedule:
+    # Daily at 03:00 UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check DATABASE_URL secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL secret is not set. Add it in Repo Settings -> Secrets -> Actions."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Dump database (compressed custom format)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          DATE=$(date -u +%Y-%m-%d)
+          OUT="backup-${DATE}.dump"
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges -Fc -f "$OUT"
+          if [ ! -s "$OUT" ]; then
+            echo "::error::Backup file is empty."
+            exit 1
+          fi
+          echo "Backup created: $OUT ($(du -h "$OUT" | cut -f1))"
+          echo "BACKUP_FILE=$OUT" >> "$GITHUB_ENV"
+
+      - name: Upload backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-db-backup-${{ github.run_id }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
