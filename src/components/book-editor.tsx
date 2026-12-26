@@ -13,6 +13,7 @@ import {
 } from '@/lib/actions/admin-actions';
 import { MarkdownToolbar } from '@/components/markdown-toolbar';
 import { generateExcerpt } from '@/lib/excerpt';
+import { generateSlug } from '@/lib/slug';
 import { createClient } from '@/lib/supabase/client';
 
 interface BookEditorProps {
@@ -41,6 +42,7 @@ export function BookEditor({ initialBook, confirmedSubscribersCount }: BookEdito
   const [title, setTitle] = useState(initialBook?.title || '');
   const [subtitle, setSubtitle] = useState(initialBook?.subtitle || '');
   const [slug, setSlug] = useState(initialBook?.slug || '');
+  const [isCustomSlug, setIsCustomSlug] = useState(Boolean(initialBook?.slug));
   const [synopsisMd, setSynopsisMd] = useState(initialBook?.synopsis_md || '');
   const [excerptMd, setExcerptMd] = useState(initialBook?.excerpt_md || '');
   const [coverPath, setCoverPath] = useState(initialBook?.cover_path || '');
@@ -256,7 +258,12 @@ export function BookEditor({ initialBook, confirmedSubscribersCount }: BookEdito
               id="book-title"
               required
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (status !== 'published' && !isCustomSlug) {
+                  setSlug(generateSlug(e.target.value));
+                }
+              }}
               className="w-full px-3 py-2 bg-paper border border-ink text-ink font-serif text-xl rounded-none"
             />
           </div>
@@ -276,18 +283,41 @@ export function BookEditor({ initialBook, confirmedSubscribersCount }: BookEdito
         </div>
 
         <div>
-          <label htmlFor="book-slug" className="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
-            URL Slug {status === 'published' && '(Frozen after publication)'}
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label htmlFor="book-slug" className="block text-xs uppercase tracking-wider text-muted font-medium">
+              URL Slug {status === 'published' ? '(Frozen after publication)' : '(Auto-generated)'}
+            </label>
+            {status !== 'published' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCustomSlug(false);
+                  setSlug(generateSlug(title));
+                }}
+                className="text-[11px] text-moss hover:text-ink underline underline-offset-2 cursor-pointer"
+              >
+                Regenerate
+              </button>
+            )}
+          </div>
           <input
             type="text"
             id="book-slug"
             disabled={status === 'published'}
             value={slug}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-            placeholder="book-slug"
+            onChange={(e) => {
+              const cleaned = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+              setIsCustomSlug(cleaned.length > 0);
+              setSlug(cleaned);
+            }}
+            placeholder="auto-generated-from-title"
             className="w-full px-3 py-2 bg-paper-deep border border-line text-sm text-ink font-mono disabled:opacity-60"
           />
+          {slug && (
+            <p className="text-[11px] text-muted font-mono mt-1">
+              /books/{slug}
+            </p>
+          )}
         </div>
 
         {/* Progress & Order */}

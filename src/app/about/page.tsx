@@ -35,7 +35,6 @@ export default async function AboutPage() {
   const aboutHtml = hasCustomBio ? sanitizeMarkdown(dbAbout) : '';
   const photoPath = settings?.about_photo_path || '/images/caroline-portrait.jpg';
   const photoAlt = settings?.about_photo_alt || `Portrait of ${authorName}`;
-  const contactEmail = settings?.contact_email || 'carolinedamaris22@gmail.com';
   const socialLinks = settings?.social_links || [];
 
   return (
@@ -125,19 +124,6 @@ export default async function AboutPage() {
           helper="Subscribe to get new writings, reflections and more."
         />
       </RevealOnScroll>
-
-      {/* Centered Contact Heading (Website.pdf Page 3) */}
-      <div className="pt-6 text-center space-y-1.5">
-        <h2 className="font-serif text-2xl sm:text-3xl text-ink font-normal">
-          Contact:
-        </h2>
-        <a
-          href={`mailto:${contactEmail}`}
-          className="text-sm sm:text-base text-moss hover:text-ink underline underline-offset-4 transition-colors"
-        >
-          {contactEmail}
-        </a>
-      </div>
     </article>
   );
 }

@@ -24,7 +24,12 @@ export default async function AdminDashboardPage() {
     );
   }
 
-  // Load subscriber metrics
+  // Date boundaries for privacy-first visitor analytics
+  const now = new Date();
+  const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  // Load subscriber metrics & anonymous visitor metrics in parallel
   const [
     { count: confirmedCount },
     { count: pendingCount },
@@ -32,6 +37,9 @@ export default async function AdminDashboardPage() {
     { count: bouncedCount },
     { data: drafts },
     { data: latestNotification },
+    totalViewsRes,
+    todayViewsRes,
+    weekViewsRes,
   ] = await Promise.all([
     supabase.from('subscribers').select('*', { count: 'exact', head: true }).eq('status', 'confirmed'),
     supabase.from('subscribers').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
@@ -39,7 +47,25 @@ export default async function AdminDashboardPage() {
     supabase.from('subscribers').select('*', { count: 'exact', head: true }).eq('status', 'bounced'),
     supabase.from('posts').select('id, kind, title, slug, updated_at').eq('status', 'draft').order('updated_at', { ascending: false }).limit(5),
     supabase.from('notifications').select('id, status, created_at, completed_at, post_id, book_id').order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    supabase.from('site_page_views').select('*', { count: 'exact', head: true }),
+    supabase.from('site_page_views').select('*', { count: 'exact', head: true }).gte('viewed_at', startOfToday),
+    supabase.from('site_page_views').select('path, visitor_hash').gte('viewed_at', sevenDaysAgo).limit(5000),
   ]);
+
+  const analyticsReady = !totalViewsRes.error;
+  const totalViews = totalViewsRes.count || 0;
+  const viewsToday = todayViewsRes.count || 0;
+  const weekRows = weekViewsRes.data || [];
+  const viewsLast7Days = weekRows.length;
+  const uniqueVisitors7Days = new Set(weekRows.map((r) => r.visitor_hash)).size;
+
+  const pageCounts = new Map<string, number>();
+  for (const row of weekRows) {
+    pageCounts.set(row.path, (pageCounts.get(row.path) || 0) + 1);
+  }
+  const topPages = Array.from(pageCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
 
   return (
     <div className="space-y-10">
@@ -88,6 +114,81 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Site Visitors Overview (Privacy-first, cookieless) */}
+      <section aria-labelledby="visitor-metrics-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2 id="visitor-metrics-heading" className="text-xs uppercase tracking-wider text-muted font-semibold">
+            Site Visitors
+          </h2>
+          <span className="text-[11px] text-muted">
+            Anonymous counts &middot; zero tracking cookies
+          </span>
+        </div>
+
+        {!analyticsReady && (
+          <div className="p-3 mb-4 rounded-lg border border-line bg-paper-deep text-xs text-muted">
+            Visitor tracking table not found yet. Run migration{' '}
+            <code className="font-mono text-ink">20261226000014_site_page_views.sql</code>{' '}
+            in the Supabase SQL Editor to start recording visits.
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="p-5 rounded-xl border border-line bg-paper">
+            <span className="text-xs text-muted uppercase tracking-wider block">Total Views</span>
+            <span className="font-serif text-3xl sm:text-4xl text-ink font-normal mt-2 block">
+              {totalViews.toLocaleString()}
+            </span>
+            <span className="text-xs text-moss mt-1 block">All time</span>
+          </div>
+
+          <div className="p-5 rounded-xl border border-line bg-paper">
+            <span className="text-xs text-muted uppercase tracking-wider block">Today</span>
+            <span className="font-serif text-3xl sm:text-4xl text-ink font-normal mt-2 block">
+              {viewsToday.toLocaleString()}
+            </span>
+            <span className="text-xs text-muted mt-1 block">UTC day</span>
+          </div>
+
+          <div className="p-5 rounded-xl border border-line bg-paper">
+            <span className="text-xs text-muted uppercase tracking-wider block">Last 7 Days</span>
+            <span className="font-serif text-3xl sm:text-4xl text-ink font-normal mt-2 block">
+              {viewsLast7Days.toLocaleString()}
+            </span>
+            <span className="text-xs text-muted mt-1 block">Page views</span>
+          </div>
+
+          <div className="p-5 rounded-xl border border-line bg-paper">
+            <span className="text-xs text-muted uppercase tracking-wider block">Unique Visitors</span>
+            <span className="font-serif text-3xl sm:text-4xl text-ink font-normal mt-2 block">
+              {uniqueVisitors7Days.toLocaleString()}
+            </span>
+            <span className="text-xs text-moss mt-1 block">Last 7 days</span>
+          </div>
+        </div>
+
+        {topPages.length > 0 && (
+          <div className="mt-4 rounded-xl border border-line bg-paper overflow-hidden">
+            <div className="px-4 py-2.5 bg-paper-deep border-b border-line text-[11px] uppercase tracking-wider text-muted font-semibold flex justify-between">
+              <span>Top Pages (7d)</span>
+              <span>Views</span>
+            </div>
+            <ul className="divide-y divide-line/60 list-none m-0 p-0">
+              {topPages.map(([pagePath, count]) => (
+                <li key={pagePath} className="px-4 py-2.5 flex items-center justify-between text-sm">
+                  <Link href={pagePath} target="_blank" className="font-mono text-xs text-moss hover:text-ink truncate">
+                    {pagePath}
+                  </Link>
+                  <span className="font-sans text-xs font-semibold text-ink tabular-nums">
+                    {count.toLocaleString()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
 
       {/* Subscriber Statistics Cards */}
       <section aria-labelledby="sub-metrics-heading">

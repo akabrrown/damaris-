@@ -55,6 +55,7 @@ export function PostEditor({
   const [kind, setKind] = useState<PostKind>(initialPost?.kind || defaultKind);
   const [title, setTitle] = useState(initialPost?.title || '');
   const [slug, setSlug] = useState(initialPost?.slug || '');
+  const [isCustomSlug, setIsCustomSlug] = useState(Boolean(initialPost?.slug));
   const [bodyMd, setBodyMd] = useState(initialPost?.body_md || '');
   const [excerpt, setExcerpt] = useState(initialPost?.excerpt || '');
   const [isCustomExcerpt, setIsCustomExcerpt] = useState(Boolean(initialPost?.excerpt));
@@ -70,6 +71,9 @@ export function PostEditor({
     setBodyMd(newBody);
     if (!isCustomExcerpt) {
       setExcerpt(generateExcerpt(newBody, kind));
+    }
+    if (kind === 'quote' && status !== 'published' && !isCustomSlug) {
+      setSlug(generateSlug(newBody.slice(0, 60)));
     }
   };
 
@@ -546,7 +550,7 @@ export function PostEditor({
               value={title}
               onChange={(e) => {
                 setTitle(e.target.value);
-                if (!slug || status === 'draft') {
+                if (status !== 'published' && !isCustomSlug) {
                   setSlug(generateSlug(e.target.value));
                 }
               }}
@@ -556,20 +560,44 @@ export function PostEditor({
           </div>
         )}
 
-        {/* Slug (URL segment) */}
+        {/* Slug (Auto-generated URL segment) */}
         <div>
-          <label htmlFor="post-slug" className="block text-xs uppercase tracking-wider text-muted font-medium mb-1">
-            URL Slug {status === 'published' && '(Frozen after publication)'}
-          </label>
+          <div className="flex items-center justify-between mb-1">
+            <label htmlFor="post-slug" className="block text-xs uppercase tracking-wider text-muted font-medium">
+              URL Slug {status === 'published' ? '(Frozen after publication)' : '(Auto-generated)'}
+            </label>
+            {status !== 'published' && (
+              <button
+                type="button"
+                onClick={() => {
+                  const source = kind === 'quote' ? bodyMd.slice(0, 60) : title;
+                  setIsCustomSlug(false);
+                  setSlug(generateSlug(source));
+                }}
+                className="text-[11px] text-moss hover:text-ink underline underline-offset-2 cursor-pointer"
+              >
+                Regenerate
+              </button>
+            )}
+          </div>
           <input
             type="text"
             id="post-slug"
             value={slug}
             disabled={status === 'published'}
-            onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
-            placeholder="url-slug"
+            onChange={(e) => {
+              const cleaned = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+              setIsCustomSlug(cleaned.length > 0);
+              setSlug(cleaned);
+            }}
+            placeholder="auto-generated-from-title"
             className="w-full px-3 py-2 bg-paper-deep border border-line text-sm text-ink font-mono disabled:opacity-60"
           />
+          {slug && (
+            <p className="text-[11px] text-muted font-mono mt-1">
+              /{kind === 'story' ? 'stories' : kind === 'reflection' ? 'reflections' : kind === 'poem' ? 'poetry' : 'quotes'}/{slug}
+            </p>
+          )}
         </div>
 
         {/* Body Editor with Formatting Tools & Live Preview */}

@@ -104,7 +104,7 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
 
   const viewAllHref =
     activeFilter === 'all'
-      ? '/poetry'
+      ? '/writings'
       : activeFilter === 'poem'
       ? '/poetry'
       : activeFilter === 'story'

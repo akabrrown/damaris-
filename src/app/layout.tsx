@@ -3,6 +3,7 @@ import { Newsreader, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 import { PublicHeader } from '@/components/public-header';
 import { PublicFooter } from '@/components/public-footer';
+import { PageViewBeacon } from '@/components/page-view-beacon';
 import { JsonLd } from '@/components/json-ld';
 import { getSiteSettings } from '@/lib/queries';
 import { resolveAuthorName } from '@/lib/site-config';
@@ -141,6 +142,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-paper text-ink min-h-screen flex flex-col font-sans selection:bg-sage-soft selection:text-ink">
         <JsonLd data={structuredData} />
+        <PageViewBeacon />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-sage focus:text-ink focus:border focus:border-ink"
