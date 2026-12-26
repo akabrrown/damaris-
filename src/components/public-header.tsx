@@ -3,17 +3,18 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { ScrollProgressBar } from './motion-primitives';
+import { BotanicalSprig } from './botanical-art';
 
 const navItems = [
-  { label: 'Home', href: '/' },
-  { label: 'Poetry', href: '/poetry' },
-  { label: 'Stories', href: '/stories' },
-  { label: 'Reflections', href: '/reflections' },
-  { label: 'Quotes', href: '/quotes' },
-  { label: 'Books', href: '/books' },
-  { label: 'About', href: '/about' },
+  { num: '01', label: 'Home', href: '/' },
+  { num: '02', label: 'Poetry', href: '/poetry' },
+  { num: '03', label: 'Stories', href: '/stories' },
+  { num: '04', label: 'Reflections', href: '/reflections' },
+  { num: '05', label: 'Quotes', href: '/quotes' },
+  { num: '06', label: 'Books', href: '/books' },
+  { num: '07', label: 'About', href: '/about' },
 ];
 
 export interface PublicHeaderProps {
@@ -44,9 +45,17 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
       }
     };
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [mobileMenuOpen]);
 
@@ -71,7 +80,7 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
       }`}
     >
       <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-4 flex items-center justify-between gap-4">
-        {/* Monogram Logo (Wordmark text removed per client direction) */}
+        {/* Monogram Logo */}
         <Link
           href="/"
           aria-label={`${displayName} — Home`}
@@ -100,9 +109,7 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
                 key={item.href}
                 href={item.href}
                 className={`nav-link-editorial text-[15px] font-medium py-1 transition-colors duration-200 ${
-                  isActive
-                    ? 'text-ink font-semibold'
-                    : 'text-muted hover:text-ink'
+                  isActive ? 'text-ink font-semibold' : 'text-muted hover:text-ink'
                 }`}
                 aria-current={isActive ? 'page' : undefined}
               >
@@ -116,50 +123,174 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-ink rounded-lg border border-line/80 bg-paper hover:bg-paper-deep transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-moss cursor-pointer shrink-0"
+          className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 text-ink rounded-full border border-line bg-paper hover:bg-sage-soft/70 hover:border-moss/50 transition-all duration-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-moss cursor-pointer shrink-0"
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-nav"
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         >
           {mobileMenuOpen ? (
-            <X className="w-5 h-5 text-ink transition-transform duration-200" aria-hidden="true" />
+            <X className="w-5 h-5 text-ink" aria-hidden="true" />
           ) : (
-            <Menu className="w-5 h-5 text-ink transition-transform duration-200" aria-hidden="true" />
+            <Menu className="w-5 h-5 text-ink" aria-hidden="true" />
           )}
         </button>
       </div>
 
-      {/* Mobile Navigation List (expandable list with gentle drop animation) */}
+      {/* Editorial Slide-In Side Drawer (Mobile) */}
       {mobileMenuOpen && (
-        <nav
-          id="mobile-nav"
-          aria-label="Mobile Navigation"
-          className="menu-drop md:hidden border-t border-line bg-paper px-4 py-4 space-y-1 shadow-sm"
-        >
-          {navItems.map((item, idx) => {
-            const isActive =
-              item.href === '/'
-                ? pathname === '/'
-                : pathname === item.href || pathname.startsWith(item.href + '/');
+        <div className="md:hidden fixed inset-0 z-50 flex justify-end">
+          {/* Soft warm scrim backdrop */}
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileMenuOpen(false)}
+            className="drawer-backdrop fixed inset-0 bg-ink/35 backdrop-blur-[2px]"
+          />
 
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                style={{ animationDelay: `${idx * 30}ms` }}
-                className={`block py-3 px-3 rounded-lg text-lg min-h-[44px] flex items-center transition-colors duration-150 ${
-                  isActive
-                    ? 'text-ink bg-sage-soft font-semibold'
-                    : 'text-muted hover:text-ink hover:bg-paper-deep'
-                }`}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+          {/* Slide-in Drawer Panel */}
+          <aside
+            id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            className="drawer-panel relative z-10 w-[84vw] max-w-[340px] h-full bg-paper border-l border-line shadow-[0_0_48px_-12px_rgba(35,39,32,0.35)] flex flex-col justify-between overflow-y-auto"
+          >
+            {/* Subtle decorative botanical watermark */}
+            <BotanicalSprig
+              className="pointer-events-none absolute -right-8 bottom-20 w-44 h-44 text-sage/35 rotate-[-14deg]"
+            />
+
+            {/* Drawer Top Header */}
+            <div>
+              <div className="px-6 pt-5 pb-4 border-b border-line/80 flex items-center justify-between gap-3">
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label={`${displayName} — Home`}
+                  className="inline-flex items-center"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/logo-monogram.png"
+                    alt={displayName}
+                    width={32}
+                    height={44}
+                    className="h-11 w-auto object-contain mix-blend-multiply contrast-125"
+                  />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="min-w-[40px] min-h-[40px] rounded-full border border-line bg-paper-deep/60 hover:bg-sage-soft flex items-center justify-center text-ink transition-all duration-150 active:scale-95 cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Section Label */}
+              <div className="px-6 pt-5 pb-2">
+                <span className="text-[10px] font-sans font-semibold uppercase tracking-[0.18em] text-muted">
+                  Contents
+                </span>
+              </div>
+
+              {/* Numbered Editorial Serif Navigation Links */}
+              <nav aria-label="Site sections" className="relative z-10 px-4 pb-4">
+                <ul className="divide-y divide-line/45 list-none m-0 p-0">
+                  {navItems.map((item, idx) => {
+                    const isActive =
+                      item.href === '/'
+                        ? pathname === '/'
+                        : pathname === item.href || pathname.startsWith(item.href + '/');
+
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setMobileMenuOpen(false)}
+                          style={{ animationDelay: `${60 + idx * 38}ms` }}
+                          className={`drawer-link group flex items-center justify-between px-3 py-3.5 rounded-xl transition-all duration-200 min-h-[52px] ${
+                            isActive
+                              ? 'bg-sage-soft/85 text-ink'
+                              : 'text-ink/85 hover:bg-paper-deep/75 hover:text-ink'
+                          }`}
+                          aria-current={isActive ? 'page' : undefined}
+                        >
+                          <div className="flex items-baseline gap-3.5">
+                            <span
+                              className={`text-[11px] font-sans tabular-nums tracking-wider ${
+                                isActive ? 'text-moss font-semibold' : 'text-muted/75'
+                              }`}
+                            >
+                              {item.num}
+                            </span>
+                            <span
+                              className={`font-serif text-2xl leading-none tracking-tight ${
+                                isActive ? 'font-medium text-ink' : 'font-normal'
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          </div>
+
+                          <ArrowUpRight
+                            className={`w-4 h-4 transition-all duration-200 ${
+                              isActive
+                                ? 'text-moss opacity-100'
+                                : 'text-muted/40 group-hover:text-moss group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+
+            {/* Drawer Footer */}
+            <div className="relative z-10 px-6 py-5 border-t border-line/80 bg-paper-deep/50 space-y-3">
+              <p className="font-serif italic text-sm text-muted leading-snug m-0">
+                &ldquo;I give the unsaid a language of its own.&rdquo;
+              </p>
+
+              <div className="flex items-center gap-4 text-xs font-sans text-moss font-medium">
+                <a
+                  href="https://www.instagram.com/damaris__caroline?xtok=dnNqNXhvOXZldzFl&utm_source=qr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-ink underline underline-offset-2"
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://x.com/carolinedonkor?s=11"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-ink underline underline-offset-2"
+                >
+                  X
+                </a>
+                <a
+                  href="https://medium.com/@carolinedamaris22"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-ink underline underline-offset-2"
+                >
+                  Medium
+                </a>
+                <a
+                  href="mailto:carolinedamaris22@gmail.com"
+                  className="hover:text-ink underline underline-offset-2"
+                >
+                  Email
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
       )}
 
       {/* Hairline Reading Scroll Progress Indicator */}

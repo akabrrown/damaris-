@@ -272,11 +272,20 @@ body {
   animation: panel-soft-in 0.42s var(--ease-editorial) both;
 }
 
-/* Mobile menu gentle slide-down */
-@keyframes menu-drop-in {
+/* Mobile side drawer slide-in & backdrop fade */
+@keyframes drawer-slide-in {
+  0% {
+    transform: translate3d(100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawer-link-in {
   0% {
     opacity: 0;
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(18px, 0, 0);
   }
   100% {
     opacity: 1;
@@ -284,8 +293,25 @@ body {
   }
 }
 
-.menu-drop {
-  animation: menu-drop-in 0.26s var(--ease-editorial) both;
+@keyframes backdrop-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.drawer-panel {
+  animation: drawer-slide-in 0.36s var(--ease-editorial) both;
+}
+
+.drawer-link {
+  animation: drawer-link-in 0.38s var(--ease-editorial) both;
+}
+
+.drawer-backdrop {
+  animation: backdrop-fade-in 0.24s var(--ease-ink) both;
 }
 
 /* Editorial underline sweep */
@@ -357,7 +383,9 @@ body {
   .hero-enter,
   .hero-rule,
   .panel-swap,
-  .menu-drop {
+  .drawer-panel,
+  .drawer-link,
+  .drawer-backdrop {
     animation: none !important;
   }
 
