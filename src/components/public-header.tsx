@@ -71,22 +71,20 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
       }`}
     >
       <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-4 flex items-center justify-between gap-4">
-        {/* Monogram Logo + Author Wordmark */}
+        {/* Monogram Logo (Wordmark text removed per client direction) */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 sm:gap-3 min-w-0 focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-sm"
+          aria-label={`${displayName} — Home`}
+          className="group inline-flex items-center focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-sm shrink-0"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/logo-monogram.png"
-            alt=""
-            width={48}
-            height={48}
-            className="h-11 sm:h-12 w-auto object-contain mix-blend-multiply shrink-0 transition-transform duration-300 group-hover:scale-[1.04]"
+            alt={displayName}
+            width={40}
+            height={56}
+            className="h-14 sm:h-16 w-auto object-contain mix-blend-multiply shrink-0 contrast-125 transition-transform duration-300 group-hover:scale-[1.05]"
           />
-          <span className="font-serif text-lg sm:text-2xl text-ink tracking-tight leading-tight truncate group-hover:text-moss transition-colors duration-200">
-            {displayName}
-          </span>
         </Link>
 
         {/* Desktop Navigation */}

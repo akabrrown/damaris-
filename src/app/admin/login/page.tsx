@@ -60,9 +60,9 @@ export default function AdminLoginPage() {
           <img
             src="/images/logo-monogram.png"
             alt="Caroline Damaris Donkor monogram"
-            width={72}
-            height={72}
-            className="h-18 w-auto object-contain mix-blend-multiply mb-3"
+            width={68}
+            height={96}
+            className="h-24 w-auto object-contain mix-blend-multiply contrast-125 mb-4"
           />
           <h1 className="font-serif text-3xl text-ink font-normal tracking-tight mb-1">
             Author Sign In
