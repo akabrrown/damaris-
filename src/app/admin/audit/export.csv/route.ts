@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { getAuditLogs, recordAuditLog } from '@/lib/audit';
+import { escapeCsvCell } from '@/lib/csv';
 
 export async function GET() {
   const supabase = await createClient();
@@ -29,12 +30,12 @@ export async function GET() {
 
   const headers = ['Timestamp', 'Action', 'Resource Type', 'Resource ID', 'Actor Email', 'Description'];
   const rows = logs.map((log) => [
-    `"${log.created_at}"`,
-    `"${log.action}"`,
-    `"${log.resource_type}"`,
-    `"${(log.resource_id || '').replace(/"/g, '""')}"`,
-    `"${log.actor_email.replace(/"/g, '""')}"`,
-    `"${log.description.replace(/"/g, '""')}"`,
+    escapeCsvCell(log.created_at),
+    escapeCsvCell(log.action),
+    escapeCsvCell(log.resource_type),
+    escapeCsvCell(log.resource_id),
+    escapeCsvCell(log.actor_email),
+    escapeCsvCell(log.description),
   ]);
 
   const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');

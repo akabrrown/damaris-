@@ -259,6 +259,9 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
                           <img
                             src={leadPiece.featured_image_path}
                             alt={leadPiece.featured_image_alt || leadPiece.title || 'Featured piece artwork'}
+                            loading="eager"
+                            decoding="async"
+                            fetchPriority="high"
                             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                           />
                         ) : (
@@ -315,6 +318,8 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
                                   <img
                                     src={piece.featured_image_path}
                                     alt={piece.featured_image_alt || piece.title || 'Artwork preview'}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                                   />
                                 ) : (

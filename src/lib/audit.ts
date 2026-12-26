@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { logger } from '@/lib/logger';
 
 export type AuditAction =
   | 'post.created'
@@ -77,13 +78,14 @@ export async function recordAuditLog(entry: {
     });
 
     if (error) {
-      // Table may not yet be migrated in remote instance; log telemetry
-      console.log(`[Audit Log] ${entry.action} by ${actor_email}: ${entry.description}`);
+      logger.warn('AuditLog', `${entry.action} by ${actor_email}: ${entry.description}`);
     } else {
-      console.log(`[Audit Log] (Recorded) ${entry.action} by ${actor_email}: ${entry.description}`);
+      logger.info('AuditLog', `(Recorded) ${entry.action} by ${actor_email}: ${entry.description}`);
     }
   } catch (err) {
-    console.warn('[Audit Log] Failed to record audit log:', err);
+    logger.warn('AuditLog', 'Failed to record audit log', {
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 }
 

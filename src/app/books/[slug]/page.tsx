@@ -1,12 +1,17 @@
 import React from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Metadata } from 'next';
+import { ArrowLeft } from 'lucide-react';
 import { getBookBySlug } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
 import { ShareButton } from '@/components/share-button';
+import { SubscribeForm } from '@/components/subscribe-form';
+import { RevealOnScroll } from '@/components/motion-primitives';
+import { JsonLd } from '@/components/json-ld';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -17,9 +22,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const book = await getBookBySlug(slug);
   if (!book) return { title: 'Book Not Found' };
 
+  const description = book.subtitle || book.synopsis_md.slice(0, 155);
+  const ogImage =
+    book.cover_path || `/api/og?title=${encodeURIComponent(book.title)}&kind=book`;
+
   return {
     title: book.title,
-    description: book.subtitle || book.synopsis_md.slice(0, 150),
+    description,
+    alternates: { canonical: `/books/${book.slug}` },
+    openGraph: {
+      type: 'book',
+      title: book.title,
+      description,
+      url: `/books/${book.slug}`,
+      images: [{ url: ogImage, alt: book.cover_alt || `Book cover for ${book.title}` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: book.title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -41,11 +64,38 @@ export default async function BookDetailPage({ params }: PageProps) {
   };
 
   return (
-    <article className="max-w-[880px] mx-auto py-6 sm:py-12">
+    <article className="max-w-[880px] mx-auto py-2 sm:py-6">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Book',
+          name: book.title,
+          description: book.subtitle || book.synopsis_md.slice(0, 155),
+          author: { '@type': 'Person', name: 'Caroline Damaris Donkor' },
+          ...(book.cover_path ? { image: book.cover_path } : {}),
+          ...(book.release_date ? { datePublished: book.release_date } : {}),
+        }}
+      />
+
+      {/* Top Bar: Back + Share */}
+      <div className="flex items-center justify-between gap-4 mb-8">
+        <Link
+          href="/books"
+          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
+        >
+          <ArrowLeft
+            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
+            aria-hidden="true"
+          />
+          <span>Back to books</span>
+        </Link>
+        <ShareButton title={book.title} excerpt={book.subtitle || undefined} />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
         {/* Book Cover Column */}
-        <div className="md:col-span-5">
-          <div className="relative aspect-[2/3] w-full max-w-[340px] mx-auto md:mx-0 border border-line bg-paper-deep overflow-hidden">
+        <RevealOnScroll className="md:col-span-5">
+          <div className="relative aspect-[2/3] w-full max-w-[340px] mx-auto md:mx-0 rounded-2xl border border-line bg-paper-deep overflow-hidden shadow-[0_8px_28px_-14px_rgba(35,39,32,0.22)]">
             {book.cover_path ? (
               <Image
                 src={book.cover_path}
@@ -63,36 +113,37 @@ export default async function BookDetailPage({ params }: PageProps) {
             )}
           </div>
 
-          {/* Action buttons under cover */}
           <div className="mt-6 flex flex-col gap-3 max-w-[340px] mx-auto md:mx-0">
             {book.progress === 'available' && book.purchase_url ? (
               <a
                 href={book.purchase_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-3 bg-sage hover:bg-sage/80 border border-ink text-ink font-medium text-center text-base transition-colors inline-block"
+                className="btn-tactile w-full py-3 rounded-xl bg-ink hover:bg-ink/90 text-paper font-medium text-center text-base inline-block"
               >
                 Buy or Read Online &rarr;
               </a>
             ) : (
-              <div className="p-3 bg-paper-deep border border-line text-xs text-muted text-center uppercase tracking-wider">
+              <div className="p-3 rounded-xl bg-paper-deep border border-line text-xs text-muted text-center uppercase tracking-wider">
                 {book.progress === 'upcoming' && book.release_date
                   ? `Expected: ${book.release_date}`
                   : statusLabels[book.progress] || book.progress}
               </div>
             )}
-
-            <div className="pt-2 text-center">
-              <ShareButton title={book.title} />
-            </div>
           </div>
-        </div>
+        </RevealOnScroll>
 
         {/* Book Details Column */}
-        <div className="md:col-span-7">
-          <div className="text-xs uppercase tracking-wider text-muted font-medium mb-2">
-            <span>{statusLabels[book.progress] || book.progress}</span>
-            {book.release_date && <span> &middot; {book.release_date}</span>}
+        <RevealOnScroll delay={80} className="md:col-span-7">
+          <div className="flex flex-wrap items-center gap-2 mb-3">
+            <span className="inline-block px-3 py-1 rounded-full bg-sage text-ink text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-widest">
+              {statusLabels[book.progress] || book.progress}
+            </span>
+            {book.release_date && (
+              <span className="text-xs uppercase tracking-wider text-muted font-medium">
+                {book.release_date}
+              </span>
+            )}
           </div>
 
           <h1 className="font-serif text-3xl sm:text-5xl text-ink font-normal tracking-tight leading-tight">
@@ -116,20 +167,29 @@ export default async function BookDetailPage({ params }: PageProps) {
             />
           </div>
 
-          {/* Excerpt Section (if available) */}
+          {/* Excerpt */}
           {excerptHtml && (
             <div className="mt-10 pt-6 border-t border-line">
               <h2 className="text-xs uppercase tracking-wider text-muted font-semibold mb-4">
                 Excerpt
               </h2>
               <div
-                className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed bg-paper-deep p-6 border border-line/60"
+                className="prose-reading text-base sm:text-lg leading-relaxed bg-[#F6F2E8] rounded-2xl p-6 border border-line"
                 dangerouslySetInnerHTML={{ __html: excerptHtml }}
               />
             </div>
           )}
-        </div>
+        </RevealOnScroll>
       </div>
+
+      {/* Keep Reading Subscribe Banner */}
+      <RevealOnScroll>
+        <SubscribeForm
+          layout="banner"
+          heading="Keep Reading"
+          helper="Subscribe to hear when new books, editions, and chapters are announced."
+        />
+      </RevealOnScroll>
     </article>
   );
 }

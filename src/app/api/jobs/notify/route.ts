@@ -7,13 +7,15 @@ export async function POST(req: NextRequest) {
   const env = getEnv();
   const rawBody = await req.text();
 
-  // Signature verification (Threat T9) when production signing keys are configured
-  if (
+  const hasRealKeys = Boolean(
     env.QSTASH_CURRENT_SIGNING_KEY &&
-    !env.QSTASH_CURRENT_SIGNING_KEY.includes('dummy') &&
-    env.QSTASH_NEXT_SIGNING_KEY &&
-    !env.QSTASH_NEXT_SIGNING_KEY.includes('dummy')
-  ) {
+      !env.QSTASH_CURRENT_SIGNING_KEY.includes('dummy') &&
+      env.QSTASH_NEXT_SIGNING_KEY &&
+      !env.QSTASH_NEXT_SIGNING_KEY.includes('dummy')
+  );
+
+  // Signature verification (Threat T9) — fail closed in production if keys are missing
+  if (hasRealKeys) {
     const receiver = new Receiver({
       currentSigningKey: env.QSTASH_CURRENT_SIGNING_KEY,
       nextSigningKey: env.QSTASH_NEXT_SIGNING_KEY,
@@ -32,6 +34,11 @@ export async function POST(req: NextRequest) {
     if (!isValid) {
       return NextResponse.json({ error: 'Invalid QStash signature' }, { status: 401 });
     }
+  } else if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { error: 'QStash signing keys are not configured' },
+      { status: 503 }
+    );
   }
 
   let notificationId = '';

@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin';
+import { logger } from '@/lib/logger';
 import { getEnv } from '@/lib/env';
 import { buildNotificationEmail } from '@/lib/email-templates';
 import { generateUnsubscribeToken } from '@/lib/tokens';
@@ -178,8 +179,8 @@ export async function processNotificationDeliveries(
           throw new Error(sendResult.error.message);
         }
         msgId = sendResult.data?.id || msgId;
-      } else {
-        console.log(`[Dev Mail Sink] Dispatched email to ${subscriber.email}: "${pieceTitle}"`);
+      } else if (process.env.NODE_ENV !== 'production') {
+        logger.info('DevMailSink', `Simulated dispatch for "${pieceTitle}"`);
       }
 
       await supabase

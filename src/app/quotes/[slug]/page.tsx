@@ -10,7 +10,7 @@ import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
 import { RevealOnScroll } from '@/components/motion-primitives';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,9 +21,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPostBySlug('quote', slug);
   if (!post) return { title: 'Quote Not Found' };
 
+  const title = `Quote: "${post.body_md.slice(0, 50)}${post.body_md.length > 50 ? '…' : ''}"`;
+  const description = post.body_md.slice(0, 160);
+  const ogImage = `/api/og?title=${encodeURIComponent(post.body_md.slice(0, 75))}&kind=quote`;
+
   return {
-    title: `Quote: "${post.body_md.slice(0, 50)}..."`,
-    description: post.body_md.slice(0, 160),
+    title,
+    description,
+    alternates: { canonical: `/quotes/${post.slug}` },
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      url: `/quotes/${post.slug}`,
+      publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at,
+      images: [{ url: ogImage, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 

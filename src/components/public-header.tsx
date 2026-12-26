@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { ScrollProgressBar } from './motion-primitives';
 import { BotanicalSprig } from './botanical-art';
+import { resolveAuthorName } from '@/lib/site-config';
 
 const navItems = [
   { num: '01', label: 'Home', href: '/' },
@@ -68,15 +69,14 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
     return null;
   }
 
-  const displayName =
-    authorName && authorName !== '[Author Name]' ? authorName : 'Caroline Damaris Donkor';
+  const displayName = resolveAuthorName(authorName);
 
   return (
     <header
-      className={`w-full border-b sticky top-0 z-40 transition-colors duration-300 ${
+      className={`w-full border-b sticky top-0 z-40 transition-all duration-300 ${
         scrolled
-          ? 'border-line bg-paper/95 backdrop-blur-xs shadow-[0_2px_16px_-10px_rgba(35,39,32,0.18)]'
-          : 'border-line/70 bg-paper'
+          ? 'border-line/60 bg-paper/65 backdrop-blur-md backdrop-saturate-150 shadow-[0_4px_24px_-12px_rgba(35,39,32,0.16)]'
+          : 'border-transparent bg-transparent'
       }`}
     >
       <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-4 flex items-center justify-between gap-4">
@@ -92,6 +92,8 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
             alt={displayName}
             width={40}
             height={56}
+            decoding="async"
+            fetchPriority="high"
             className="h-14 sm:h-16 w-auto object-contain mix-blend-multiply shrink-0 contrast-125 transition-transform duration-300 group-hover:scale-[1.05]"
           />
         </Link>

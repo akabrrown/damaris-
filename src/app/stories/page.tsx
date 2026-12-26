@@ -5,9 +5,10 @@ import { SectionIndex } from '@/components/section-index';
 export const metadata: Metadata = {
   title: 'Short Stories',
   description: 'Short fiction and narratives.',
+  alternates: { canonical: '/stories' },
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   searchParams: Promise<{ cursor?: string }>;

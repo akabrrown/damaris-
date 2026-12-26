@@ -5,7 +5,7 @@ import { AllWritingsHero } from '@/components/botanical-art';
 import { RecentWritingShowcase } from '@/components/recent-writing-showcase';
 import { RevealOnScroll } from '@/components/motion-primitives';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   const recentPosts = await getRecentPosts(12);

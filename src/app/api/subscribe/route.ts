@@ -6,6 +6,7 @@ import { generateConfirmToken } from '@/lib/tokens';
 import { buildConfirmationEmail } from '@/lib/email-templates';
 import { problemResponse } from '@/lib/api-response';
 import { getEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { Resend } from 'resend';
 
 export async function POST(req: NextRequest) {
@@ -170,8 +171,8 @@ export async function POST(req: NextRequest) {
           html: emailContent.html,
           text: emailContent.text,
         });
-      } else {
-        console.log(`[Dev Email Sink] Confirm link for ${email}: ${confirmUrl}`);
+      } else if (process.env.NODE_ENV !== 'production') {
+        logger.info('DevEmailSink', 'Confirm link generated for subscriber');
       }
     } catch (err) {
       console.error('Failed to send confirmation email via Resend:', err);

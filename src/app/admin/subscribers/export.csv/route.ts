@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { recordAuditLog } from '@/lib/audit';
+import { escapeCsvCell } from '@/lib/csv';
 
 export async function GET() {
   const supabase = await createClient();
@@ -36,12 +37,12 @@ export async function GET() {
 
   const headers = ['Email', 'Status', 'Consented At', 'Confirmed At', 'Unsubscribed At', 'Source'];
   const rows = subscribers.map((s) => [
-    `"${s.email.replace(/"/g, '""')}"`,
-    s.status,
-    s.consented_at || '',
-    s.confirmed_at || '',
-    s.unsubscribed_at || '',
-    s.source,
+    escapeCsvCell(s.email),
+    escapeCsvCell(s.status),
+    escapeCsvCell(s.consented_at),
+    escapeCsvCell(s.confirmed_at),
+    escapeCsvCell(s.unsubscribed_at),
+    escapeCsvCell(s.source),
   ]);
 
   const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');

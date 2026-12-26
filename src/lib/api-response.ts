@@ -31,7 +31,7 @@ export function problemResponse(
   extraHeaders?: Record<string, string>
 ) {
   const problem: ProblemDetails = {
-    type: `https://example.com/probs/${code.toLowerCase().replace(/_/g, '-')}`,
+    type: `urn:problem:${code.toLowerCase().replace(/_/g, '-')}`,
     title,
     status,
     detail,

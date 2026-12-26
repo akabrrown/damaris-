@@ -1,12 +1,13 @@
+import { cache } from 'react';
 import { createPublicClient } from './supabase/server';
 import { Post, Book, SiteSettings, PostComment } from './types';
 import { PostKind } from './schemas';
 import { decodeCursor, encodeCursor } from './cursor';
 
 /**
- * Loads the singleton site_settings row.
+ * Loads the singleton site_settings row (deduplicated per request via React.cache).
  */
-export async function getSiteSettings(): Promise<SiteSettings | null> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -21,12 +22,12 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
     console.error('[Queries] Failed to load site_settings:', err);
     return null;
   }
-}
+});
 
 /**
- * Loads the 6 most recent published items across all kinds for the Home page (FR-HOME-01).
+ * Loads the most recent published items across all kinds for the Home page (FR-HOME-01).
  */
-export async function getRecentPosts(limit = 6): Promise<Post[]> {
+export const getRecentPosts = cache(async (limit = 6): Promise<Post[]> => {
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -43,7 +44,7 @@ export async function getRecentPosts(limit = 6): Promise<Post[]> {
     console.error('[Queries] Failed to load recent posts:', err);
     return [];
   }
-}
+});
 
 export interface PaginatedPostsResult {
   items: Post[];
@@ -104,9 +105,10 @@ export async function getPostsByKind(
 }
 
 /**
- * Loads a single piece by kind and slug (FR-READ-01).
+ * Loads a single piece by kind and slug (FR-READ-01), deduplicated per request for
+ * generateMetadata + page rendering via React.cache.
  */
-export async function getPostBySlug(kind: PostKind, slug: string): Promise<Post | null> {
+export const getPostBySlug = cache(async (kind: PostKind, slug: string): Promise<Post | null> => {
   try {
     const supabase = createPublicClient();
     const normalizedSlug = decodeURIComponent(slug).trim().toLowerCase();
@@ -128,43 +130,42 @@ export async function getPostBySlug(kind: PostKind, slug: string): Promise<Post 
     console.error(`[Queries] Failed to load post ${kind}/${slug}:`, err);
     return null;
   }
-}
+});
 
 /**
- * Loads adjacent published posts (previous and next) within the same section.
+ * Loads adjacent published posts (previous and next) within the same section in parallel.
  */
 export async function getAdjacentPosts(kind: PostKind, currentPost: Post) {
   try {
     const supabase = createPublicClient();
     if (!currentPost.published_at) return { prev: null, next: null };
 
-    // Prev (older)
-    const { data: prevData } = await supabase
-      .from('posts')
-      .select('id, kind, slug, title')
-      .eq('status', 'published')
-      .eq('kind', kind)
-      .or(
-        `published_at.lt.${currentPost.published_at},and(published_at.eq.${currentPost.published_at},id.lt.${currentPost.id})`
-      )
-      .order('published_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    // Next (newer)
-    const { data: nextData } = await supabase
-      .from('posts')
-      .select('id, kind, slug, title')
-      .eq('status', 'published')
-      .eq('kind', kind)
-      .or(
-        `published_at.gt.${currentPost.published_at},and(published_at.eq.${currentPost.published_at},id.gt.${currentPost.id})`
-      )
-      .order('published_at', { ascending: true })
-      .order('id', { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const [{ data: prevData }, { data: nextData }] = await Promise.all([
+      supabase
+        .from('posts')
+        .select('id, kind, slug, title')
+        .eq('status', 'published')
+        .eq('kind', kind)
+        .or(
+          `published_at.lt.${currentPost.published_at},and(published_at.eq.${currentPost.published_at},id.lt.${currentPost.id})`
+        )
+        .order('published_at', { ascending: false })
+        .order('id', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('posts')
+        .select('id, kind, slug, title')
+        .eq('status', 'published')
+        .eq('kind', kind)
+        .or(
+          `published_at.gt.${currentPost.published_at},and(published_at.eq.${currentPost.published_at},id.gt.${currentPost.id})`
+        )
+        .order('published_at', { ascending: true })
+        .order('id', { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
 
     return {
       prev: prevData || null,
@@ -179,7 +180,7 @@ export async function getAdjacentPosts(kind: PostKind, currentPost: Post) {
 /**
  * Loads published books ordered by sort_order and publication date (FR-BOOK-01).
  */
-export async function getPublishedBooks(): Promise<Book[]> {
+export const getPublishedBooks = cache(async (): Promise<Book[]> => {
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
@@ -195,12 +196,12 @@ export async function getPublishedBooks(): Promise<Book[]> {
     console.error('[Queries] Failed to load published books:', err);
     return [];
   }
-}
+});
 
 /**
- * Loads a single book by slug.
+ * Loads a single book by slug (deduplicated per request via React.cache).
  */
-export async function getBookBySlug(slug: string): Promise<Book | null> {
+export const getBookBySlug = cache(async (slug: string): Promise<Book | null> => {
   try {
     const supabase = createPublicClient();
     const normalizedSlug = decodeURIComponent(slug).trim().toLowerCase();
@@ -217,17 +218,18 @@ export async function getBookBySlug(slug: string): Promise<Book | null> {
     console.error(`[Queries] Failed to load book ${slug}:`, err);
     return null;
   }
-}
+});
 
 /**
  * Loads approved comments for a specific post, ordered chronologically.
+ * Deliberately omits author_email so reader PII is never exposed publicly.
  */
 export async function getPostComments(postId: string): Promise<PostComment[]> {
   try {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('post_comments')
-      .select('id, post_id, author_name, author_email, content, status, created_at, updated_at')
+      .select('id, post_id, author_name, content, status, created_at, updated_at')
       .eq('post_id', postId)
       .eq('status', 'approved')
       .order('created_at', { ascending: true });

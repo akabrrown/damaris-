@@ -9,14 +9,27 @@ export interface RateLimitResult {
   reset?: number; // Unix timestamp in ms when window resets
 }
 
-// In-memory sliding window fallback for local testing, offline, or transient Redis failures
+// Bounded in-memory sliding window fallback for local testing, offline, or transient Redis failures
+const MAX_IN_MEMORY_ENTRIES = 5000;
 const inMemoryStore = new Map<string, { count: number; resetAt: number }>();
+
+function pruneInMemoryStore(now: number) {
+  if (inMemoryStore.size < MAX_IN_MEMORY_ENTRIES) return;
+  for (const [k, v] of inMemoryStore) {
+    if (now > v.resetAt) inMemoryStore.delete(k);
+  }
+  if (inMemoryStore.size >= MAX_IN_MEMORY_ENTRIES) {
+    const oldestKey = inMemoryStore.keys().next().value;
+    if (oldestKey) inMemoryStore.delete(oldestKey);
+  }
+}
 
 function inMemoryRateLimit(key: string, limit: number, windowSeconds: number): RateLimitResult {
   const now = Date.now();
   const entry = inMemoryStore.get(key);
 
   if (!entry || now > entry.resetAt) {
+    pruneInMemoryStore(now);
     const resetAt = now + windowSeconds * 1000;
     inMemoryStore.set(key, { count: 1, resetAt });
     return { success: true, reset: resetAt };
@@ -31,7 +44,11 @@ function inMemoryRateLimit(key: string, limit: number, windowSeconds: number): R
 }
 
 let redisClient: Redis | null = null;
+let redisOpenUntil = 0; // 60s circuit breaker cooldown when Upstash is unreachable
+const REDIS_COOLDOWN_MS = 60_000;
+
 function getRedis(): Redis | null {
+  if (Date.now() < redisOpenUntil) return null;
   if (redisClient) return redisClient;
   const env = getEnv();
   if (env.UPSTASH_REDIS_REST_URL && !env.UPSTASH_REDIS_REST_URL.includes('dummy')) {
@@ -42,6 +59,10 @@ function getRedis(): Redis | null {
     return redisClient;
   }
   return null;
+}
+
+function tripRedisCircuit() {
+  redisOpenUntil = Date.now() + REDIS_COOLDOWN_MS;
 }
 
 // Shared in-memory cache to reduce Upstash REST calls in the same serverless runtime (redis-caching rule)
@@ -122,6 +143,7 @@ export async function checkSubscribeRateLimit(ip: string, email: string): Promis
 
     return { success: true, reset: Math.min(ipRes.reset, emailRes.reset) };
   } catch (error) {
+    tripRedisCircuit();
     console.error('[RateLimit Warning] Upstash Redis call failed, using graceful fallback:', error);
     // Fail-soft: use in-memory sliding window so user requests are not broken by a third-party outage
     const ipCheck = inMemoryRateLimit(`sub_ip_${ip}`, 5, 600);
@@ -131,6 +153,41 @@ export async function checkSubscribeRateLimit(ip: string, email: string): Promis
     if (!emailCheck.success) return { success: false, reason: 'Too many requests for this email today.', reset: emailCheck.reset };
 
     return { success: true };
+  }
+}
+
+let commentLimiter: Ratelimit | null = null;
+
+function getCommentLimiter(redis: Redis): Ratelimit {
+  if (!commentLimiter) {
+    commentLimiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, '10 m'),
+      prefix: 'writers:comment_ip',
+      ephemeralCache,
+    });
+  }
+  return commentLimiter;
+}
+
+/**
+ * Checks rate limit for public comment submissions:
+ * - 10 comments per IP per 10 minutes
+ */
+export async function checkCommentRateLimit(ip: string): Promise<RateLimitResult> {
+  const redis = getRedis();
+
+  if (!redis) {
+    return inMemoryRateLimit(`comment_ip_${ip}`, 10, 600);
+  }
+
+  try {
+    const res = await getCommentLimiter(redis).limit(ip);
+    return { success: res.success, reset: res.reset };
+  } catch (error) {
+    tripRedisCircuit();
+    console.error('[RateLimit Warning] Upstash Redis call failed for comment check, using graceful fallback:', error);
+    return inMemoryRateLimit(`comment_ip_${ip}`, 10, 600);
   }
 }
 
@@ -149,6 +206,7 @@ export async function checkConfirmRateLimit(ip: string): Promise<RateLimitResult
     const res = await getConfirmLimiter(redis).limit(ip);
     return { success: res.success, reset: res.reset };
   } catch (error) {
+    tripRedisCircuit();
     console.error('[RateLimit Warning] Upstash Redis call failed for confirm check, using graceful fallback:', error);
     return inMemoryRateLimit(`confirm_ip_${ip}`, 20, 3600);
   }

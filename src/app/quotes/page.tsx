@@ -5,9 +5,10 @@ import { SectionIndex } from '@/components/section-index';
 export const metadata: Metadata = {
   title: 'Quotes',
   description: 'Lines and fragments to remember.',
+  alternates: { canonical: '/quotes' },
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   searchParams: Promise<{ cursor?: string }>;

@@ -97,7 +97,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3 py-2 bg-paper border border-ink text-ink text-base rounded-none focus:outline-2 focus:outline-moss"
-              placeholder="author@example.com"
+              placeholder="you@domain.com"
             />
           </div>
 
@@ -120,7 +120,7 @@ export default function AdminLoginPage() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 px-3 flex items-center text-muted hover:text-ink transition-colors cursor-pointer focus:outline-none focus:text-moss"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-[-2px] rounded-sm"
                 >
                   {showPassword ? (
                     <EyeOff className="w-4 h-4" aria-hidden="true" />

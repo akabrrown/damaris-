@@ -5,9 +5,10 @@ import { SectionIndex } from '@/components/section-index';
 export const metadata: Metadata = {
   title: 'Reflections',
   description: 'Essays, personal thoughts, and notes on reading and living.',
+  alternates: { canonical: '/reflections' },
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   searchParams: Promise<{ cursor?: string }>;

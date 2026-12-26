@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SubscribeForm } from './subscribe-form';
+import { resolveAuthorName } from '@/lib/site-config';
 
 export interface PublicFooterProps {
   authorName?: string;
@@ -17,8 +18,7 @@ export function PublicFooter({ authorName }: PublicFooterProps) {
     return null;
   }
 
-  const displayName =
-    authorName && authorName !== '[Author Name]' ? authorName : 'Caroline Damaris Donkor';
+  const displayName = resolveAuthorName(authorName);
 
   const isDetailPage =
     pathname?.startsWith('/poetry/') ||
@@ -108,7 +108,7 @@ export function PublicFooter({ authorName }: PublicFooterProps) {
               </p>
               <span className="hidden sm:inline text-line" aria-hidden="true">&middot;</span>
               <p className="m-0 text-xs sm:text-sm text-muted">
-                Developed by <span className="text-ink font-medium">Codey Dev</span>
+                Powered by <span className="text-ink font-medium">Codey Dev</span>
               </p>
             </div>
 

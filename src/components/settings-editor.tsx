@@ -58,7 +58,7 @@ export function SettingsEditor({ initialSettings }: SettingsEditorProps) {
     try {
       const supabase = createClient();
       const ext = file.name.split('.').pop() || 'webp';
-      const path = `about/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
+      const path = `about/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
       const { data, error } = await supabase.storage.from('media').upload(path, file, {
         cacheControl: '3600',
@@ -193,7 +193,7 @@ export function SettingsEditor({ initialSettings }: SettingsEditorProps) {
             value={contactEmail}
             onChange={(e) => setContactEmail(e.target.value)}
             className="w-full px-3 py-2 bg-paper border border-ink text-ink text-base rounded-none"
-            placeholder="author@example.com"
+            placeholder="you@domain.com"
           />
         </div>
       </div>

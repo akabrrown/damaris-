@@ -6,13 +6,15 @@ import { getSiteSettings } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { RevealOnScroll } from '@/components/motion-primitives';
+import { resolveAuthorName } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: 'About the Author',
   description: 'Biography, background, and contact details for Caroline Damaris Donkor.',
+  alternates: { canonical: '/about' },
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const DEFAULT_ABOUT_PARAGRAPHS = [
   "I'm a writer who explores identity, womanhood, grief, love, and the quiet weight of everyday life.",
@@ -23,10 +25,7 @@ const DEFAULT_ABOUT_PARAGRAPHS = [
 export default async function AboutPage() {
   const settings = await getSiteSettings();
 
-  const authorName =
-    settings?.author_name && settings.author_name !== '[Author Name]'
-      ? settings.author_name
-      : 'Caroline Damaris Donkor';
+  const authorName = resolveAuthorName(settings?.author_name);
 
   const dbAbout = settings?.about_md?.trim() || '';
   const hasCustomBio =
@@ -109,6 +108,9 @@ export default async function AboutPage() {
             <img
               src={photoPath}
               alt={photoAlt}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.02]"
             />
           </div>

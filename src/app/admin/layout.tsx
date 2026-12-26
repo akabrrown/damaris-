@@ -31,7 +31,7 @@ export default async function AdminLayout({
                 <span>Admin</span>
               </Link>
 
-              <nav className="flex items-center space-x-4 text-sm font-medium">
+              <nav aria-label="Admin navigation" className="flex items-center space-x-4 text-sm font-medium overflow-x-auto pb-1 sm:pb-0">
                 <Link href="/admin" className="text-muted hover:text-ink py-1">
                   Dashboard
                 </Link>

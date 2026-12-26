@@ -1,8 +1,10 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { createClient, createPublicClient } from '@/lib/supabase/server';
 import { commentInputSchema, CommentInput } from '@/lib/schemas';
+import { checkCommentRateLimit } from '@/lib/rate-limit';
 import { recordAuditLog } from '@/lib/audit';
 import { getPiecePath } from '@/lib/routing';
 import { CommentStatus } from '@/lib/types';
@@ -35,6 +37,14 @@ export async function submitCommentAction(input: CommentInput) {
   // Honeypot check: If website field is filled by bot, silently return success
   if (validated.website && validated.website.trim().length > 0) {
     return { success: true, message: 'Thank you for your comment.' };
+  }
+
+  // Rate limit public comment submissions by IP
+  const headerList = await headers();
+  const ip = headerList.get('x-forwarded-for')?.split(',')[0]?.trim() || '127.0.0.1';
+  const rateLimit = await checkCommentRateLimit(ip);
+  if (!rateLimit.success) {
+    throw new Error('Too many comments submitted recently. Please wait a few minutes and try again.');
   }
 
   const supabase = createPublicClient();
@@ -191,7 +201,7 @@ export async function togglePostCommentsAction(postId: string, allowComments: bo
 
   revalidatePath(getPiecePath(post.kind, post.slug));
   revalidatePath('/admin/posts');
-  revalidatePath(`/admin/posts/${postId}/edit`);
+  revalidatePath(`/admin/posts/${postId}`);
 
   await recordAuditLog({
     action: 'post.comments_toggled',

@@ -5,9 +5,10 @@ import { SectionIndex } from '@/components/section-index';
 export const metadata: Metadata = {
   title: 'Poetry',
   description: 'Poems, verses, and lyrical lines.',
+  alternates: { canonical: '/poetry' },
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   searchParams: Promise<{ cursor?: string }>;

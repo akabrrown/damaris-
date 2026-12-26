@@ -124,6 +124,8 @@ export function EntryRow({ post, showKindLabel = true }: EntryRowProps) {
               <img
                 src={post.featured_image_path}
                 alt={post.featured_image_alt || post.title || 'Piece artwork'}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
               />
             ) : (

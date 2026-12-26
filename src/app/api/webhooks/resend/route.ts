@@ -1,5 +1,8 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getEnv } from '@/lib/env';
+import { verifySvixSignature } from '@/lib/svix';
 
 interface ResendWebhookData {
   id?: string;
@@ -14,9 +17,25 @@ interface ResendWebhookEvent {
 }
 
 export async function POST(req: NextRequest) {
+  const rawBody = await req.text();
+  const env = getEnv();
+  const webhookSecret = env.RESEND_WEBHOOK_SECRET;
+  const hasRealSecret = Boolean(webhookSecret && !webhookSecret.includes('dummy'));
+
+  if (hasRealSecret) {
+    if (!verifySvixSignature(rawBody, req.headers, webhookSecret)) {
+      return NextResponse.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    }
+  } else if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { error: 'Webhook signing secret is not configured' },
+      { status: 503 }
+    );
+  }
+
   let eventPayload: ResendWebhookEvent = {};
   try {
-    eventPayload = (await req.json()) as ResendWebhookEvent;
+    eventPayload = JSON.parse(rawBody) as ResendWebhookEvent;
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
@@ -27,7 +46,6 @@ export async function POST(req: NextRequest) {
 
   const supabase = createAdminClient();
 
-  // Find subscriber by recipient email if available
   let subscriberId: string | null = null;
   if (recipientEmail) {
     const { data: subscriber } = await supabase
@@ -48,22 +66,15 @@ export async function POST(req: NextRequest) {
   });
 
   if (eventErr && eventErr.code === '23505') {
-    // Unique violation (duplicate event already processed): return 200 safely
     return NextResponse.json({ message: 'Event already processed' }, { status: 200 });
   }
 
   // Update subscriber status if bounced or complained (FR-NTF-03)
   if (subscriberId) {
     if (eventType.includes('bounced')) {
-      await supabase
-        .from('subscribers')
-        .update({ status: 'bounced' })
-        .eq('id', subscriberId);
+      await supabase.from('subscribers').update({ status: 'bounced' }).eq('id', subscriberId);
     } else if (eventType.includes('complained')) {
-      await supabase
-        .from('subscribers')
-        .update({ status: 'complained' })
-        .eq('id', subscriberId);
+      await supabase.from('subscribers').update({ status: 'complained' }).eq('id', subscriberId);
     }
   }
 

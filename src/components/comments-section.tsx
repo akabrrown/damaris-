@@ -124,10 +124,10 @@ export function CommentsSection({
       {allowComments ? (
         <form
           onSubmit={handleSubmit}
-          className="p-6 bg-paper-deep border border-line space-y-4"
+          className="p-6 sm:p-7 rounded-2xl bg-[#F6F2E8] border border-line space-y-4 shadow-[0_2px_10px_-6px_rgba(35,39,32,0.08)]"
           aria-label="Leave a reflection"
         >
-          <h3 className="font-serif text-lg text-ink font-normal">
+          <h3 className="font-serif text-xl text-ink font-normal">
             Leave a thought
           </h3>
 
@@ -135,7 +135,7 @@ export function CommentsSection({
           {successMessage && (
             <div
               role="status"
-              className="p-3 bg-sage-soft border border-moss/30 text-moss text-xs sm:text-sm flex items-center gap-2"
+              className="p-3 rounded-xl bg-sage-soft border border-moss/30 text-moss text-xs sm:text-sm flex items-center gap-2"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{successMessage}</span>
@@ -145,7 +145,7 @@ export function CommentsSection({
           {errorMessage && (
             <div
               role="alert"
-              className="p-3 bg-alert/10 border border-alert/30 text-alert text-xs sm:text-sm flex items-center gap-2"
+              className="p-3 rounded-xl bg-alert/10 border border-alert/30 text-alert text-xs sm:text-sm flex items-center gap-2"
             >
               <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{errorMessage}</span>
@@ -168,7 +168,7 @@ export function CommentsSection({
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder="e.g. Ama or Kwesi"
-                className="w-full px-3 py-2 bg-paper border border-ink text-ink text-sm rounded-none focus:outline-2 focus:outline-moss"
+                className="w-full px-3.5 py-2.5 bg-paper border border-ink/60 text-ink text-sm rounded-lg focus:outline-2 focus:outline-moss transition-colors"
               />
             </div>
 
@@ -185,8 +185,8 @@ export function CommentsSection({
                 maxLength={254}
                 value={authorEmail}
                 onChange={(e) => setAuthorEmail(e.target.value)}
-                placeholder="reader@example.com"
-                className="w-full px-3 py-2 bg-paper border border-line text-ink text-sm rounded-none focus:outline-2 focus:outline-moss"
+                placeholder="your.name@domain.com"
+                className="w-full px-3.5 py-2.5 bg-paper border border-line text-ink text-sm rounded-lg focus:outline-2 focus:outline-moss transition-colors"
               />
             </div>
           </div>
@@ -224,7 +224,7 @@ export function CommentsSection({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Share what this piece evoked or meant to you..."
-              className="w-full p-3 bg-paper border border-ink text-ink text-sm rounded-none focus:outline-2 focus:outline-moss leading-relaxed"
+              className="w-full p-3.5 bg-paper border border-ink/60 text-ink text-sm rounded-lg focus:outline-2 focus:outline-moss leading-relaxed transition-colors"
             />
           </div>
 
@@ -235,7 +235,7 @@ export function CommentsSection({
             <button
               type="submit"
               disabled={isPending || !content.trim() || !authorName.trim()}
-              className="px-5 py-2.5 bg-sage hover:bg-sage/80 border border-ink text-ink font-medium text-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+              className="btn-tactile px-5 py-2.5 rounded-lg bg-ink hover:bg-ink/90 text-paper font-medium text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
             >
               <Send className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{isPending ? 'Posting…' : 'Post Reflection'}</span>
@@ -243,7 +243,7 @@ export function CommentsSection({
           </div>
         </form>
       ) : (
-        <div className="p-4 bg-paper-deep border border-line/60 text-xs text-muted uppercase tracking-wider text-center">
+        <div className="p-4 rounded-xl bg-paper-deep border border-line/60 text-xs text-muted uppercase tracking-wider text-center">
           Comments are closed for this piece
         </div>
       )}

@@ -7,6 +7,7 @@ import { generateSlug } from '@/lib/slug';
 import { generateExcerpt } from '@/lib/excerpt';
 import { recordAuditLog } from '@/lib/audit';
 import { getEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { getSectionPath, getPiecePath } from '@/lib/routing';
 
 
@@ -470,7 +471,7 @@ export async function uploadMediaAction(formData: FormData): Promise<{ publicUrl
 
   const folder = (formData.get('folder') as string) || 'posts';
   const ext = file.name.split('.').pop()?.toLowerCase() || 'webp';
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
+  const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
@@ -507,12 +508,15 @@ async function enqueueNotificationJob(notificationId: string) {
     !env.QSTASH_TOKEN.startsWith('gQAAAAAA');
 
   if (isLocalhost || !isQStashConfigured) {
-    console.log(`[Notification Engine] Processing job directly in-process for notification: ${notificationId}`);
+    logger.info('NotificationEngine', 'Processing job directly in-process', { notificationId });
     try {
       const { processNotificationDeliveries } = await import('@/lib/notification-worker');
       await processNotificationDeliveries(notificationId);
     } catch (err) {
-      console.error('[Notification Engine] Direct processing failed:', err);
+      logger.error('NotificationEngine', 'Direct processing failed', {
+        notificationId,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
     return;
   }

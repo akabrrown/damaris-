@@ -81,7 +81,7 @@ describe('PublicFooter Social Handles Card', () => {
     const svgs = socialCard?.querySelectorAll('svg');
     expect(svgs?.length).toBe(4);
 
-    // Check Developed by Codey Dev
-    expect(container.textContent).toContain('Developed by Codey Dev');
+    // Check Powered by Codey Dev
+    expect(container.textContent).toContain('Powered by Codey Dev');
   });
 });

@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getEnv } from '@/lib/env';
+import { logger } from '@/lib/logger';
 import { processNotificationDeliveries } from '@/lib/notification-worker';
 
 async function requireAdmin() {
@@ -97,11 +98,14 @@ async function triggerNotifyJob(notificationId: string): Promise<{ method: strin
     !env.QSTASH_TOKEN.startsWith('gQAAAAAA');
 
   if (isLocalhost || !isQStashConfigured) {
-    console.log(`[Notification Engine] Processing job directly in-process for notification: ${notificationId}`);
+    logger.info('NotificationEngine', 'Processing job directly in-process', { notificationId });
     try {
       await processNotificationDeliveries(notificationId);
     } catch (err) {
-      console.error('[Notification Engine] Direct processing failed:', err);
+      logger.error('NotificationEngine', 'Direct processing failed', {
+        notificationId,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
     return { method: isLocalhost ? 'local_direct' : 'fallback_direct' };
   }

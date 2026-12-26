@@ -11,8 +11,9 @@ import { ShareButton } from '@/components/share-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
 import { RevealOnScroll } from '@/components/motion-primitives';
+import { JsonLd } from '@/components/json-ld';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -23,14 +24,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPostBySlug('story', slug);
   if (!post) return { title: 'Story Not Found' };
 
+  const title = post.title || 'Short Story';
+  const description = post.excerpt || post.body_md.slice(0, 155);
+  const ogImage =
+    post.featured_image_path || `/api/og?title=${encodeURIComponent(title)}&kind=story`;
+
   return {
-    title: post.title || 'Short Story',
-    description: post.excerpt || post.body_md.slice(0, 150),
-    openGraph: post.featured_image_path
-      ? {
-          images: [{ url: post.featured_image_path, alt: post.featured_image_alt || post.title || 'Featured artwork' }],
-        }
-      : undefined,
+    title,
+    description,
+    alternates: { canonical: `/stories/${post.slug}` },
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      url: `/stories/${post.slug}`,
+      publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at,
+      authors: ['Caroline Damaris Donkor'],
+      images: [{ url: ogImage, alt: post.featured_image_alt || title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -61,6 +79,19 @@ export default async function StoryDetailPage({ params }: PageProps) {
 
   return (
     <article className="max-w-[720px] mx-auto py-2 sm:py-6">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: post.title || 'Short Story',
+          description: post.excerpt || post.body_md.slice(0, 155),
+          datePublished: post.published_at || post.created_at,
+          dateModified: post.updated_at,
+          author: { '@type': 'Person', name: 'Caroline Damaris Donkor' },
+          articleSection: 'Short Stories',
+          ...(post.featured_image_path ? { image: post.featured_image_path } : {}),
+        }}
+      />
       {/* Top Bar: Back to home + Share */}
       <div className="flex items-center justify-between gap-4 mb-6">
         <Link
@@ -84,6 +115,9 @@ export default async function StoryDetailPage({ params }: PageProps) {
             <img
               src={post.featured_image_path}
               alt={post.featured_image_alt || post.title || 'Story featured artwork'}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
               className="w-full h-full object-cover"
             />
           </div>

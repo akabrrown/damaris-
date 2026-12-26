@@ -156,7 +156,7 @@ export function PostEditor({
       try {
         const supabase = createClient();
         const ext = file.name.split('.').pop()?.toLowerCase() || 'webp';
-        const path = `posts/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${ext}`;
+        const path = `posts/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
 
         const { data, error } = await supabase.storage.from('media').upload(path, file, {
           contentType: file.type,
