@@ -24,6 +24,11 @@ export const metadata: Metadata = {
     default: "Caroline Damaris Donkor — I give the unsaid a language of its own",
   },
   description: "A quiet, text-first home for the poetry, short stories, reflections, and quotes of Ghanaian writer Caroline Damaris Donkor.",
+  icons: {
+    icon: '/images/logo-monogram.png',
+    shortcut: '/images/logo-monogram.png',
+    apple: '/images/logo-monogram.png',
+  },
 };
 
 export default async function RootLayout({

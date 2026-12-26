@@ -19,8 +19,16 @@ export default async function AdminLayout({
         <header className="bg-paper-deep border-b border-line px-4 sm:px-8 py-3 sticky top-0 z-40">
           <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center space-x-6">
-              <Link href="/admin" className="font-serif text-xl text-ink font-semibold">
-                Admin
+              <Link href="/admin" className="flex items-center gap-2 font-serif text-xl text-ink font-semibold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/logo-monogram.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="h-8 w-auto object-contain mix-blend-multiply"
+                />
+                <span>Admin</span>
               </Link>
 
               <nav className="flex items-center space-x-4 text-sm font-medium">

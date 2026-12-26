@@ -54,14 +54,23 @@ export default function AdminLoginPage() {
 
   return (
     <div className="max-w-[440px] mx-auto py-16 sm:py-24">
-      <div className="border border-line bg-paper p-8 shadow-xs">
-        <div className="w-12 h-1 bg-sage mb-6" aria-hidden="true" />
-        <h1 className="font-serif text-3xl text-ink font-normal tracking-tight mb-2">
-          Author Sign In
-        </h1>
-        <p className="text-sm text-muted mb-6">
-          Private administration area for Caroline Damaris Donkor.
-        </p>
+      <div className="border border-line bg-paper rounded-2xl p-8 shadow-xs">
+        <div className="flex flex-col items-center text-center mb-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/logo-monogram.png"
+            alt="Caroline Damaris Donkor monogram"
+            width={72}
+            height={72}
+            className="h-18 w-auto object-contain mix-blend-multiply mb-3"
+          />
+          <h1 className="font-serif text-3xl text-ink font-normal tracking-tight mb-1">
+            Author Sign In
+          </h1>
+          <p className="text-sm text-muted">
+            Private administration area for Caroline Damaris Donkor.
+          </p>
+        </div>
 
         {errorMsg && (
           <div role="alert" className="p-3 mb-4 bg-paper-deep border border-alert text-alert text-sm">

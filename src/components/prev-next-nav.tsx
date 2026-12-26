@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { getPiecePath } from '@/lib/routing';
 
 interface NavItem {
@@ -19,32 +20,52 @@ export function PrevNextNav({ prev, next, sectionLabel }: PrevNextNavProps) {
 
   const getHref = (item: NavItem) => getPiecePath(item.kind, item.slug);
 
-
   return (
-    <nav aria-label={`More ${sectionLabel}`} className="mt-12 pt-8 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-6">
-      <div>
+    <nav
+      aria-label={`More ${sectionLabel}`}
+      className="mt-12 pt-6 border-t border-line flex items-center justify-between gap-4"
+    >
+      <div className="min-w-0">
         {prev ? (
-          <Link href={getHref(prev)} className="group block focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4">
-            <span className="text-xs uppercase tracking-wider text-muted">&larr; Older</span>
-            <p className="font-serif text-lg text-ink font-normal group-hover:text-moss group-hover:underline group-hover:underline-offset-2 transition-colors mt-1 line-clamp-1">
+          <Link
+            href={getHref(prev)}
+            className="group inline-flex flex-col items-start focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-sm"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7A5238] group-hover:text-ink transition-colors">
+              <ArrowLeft
+                className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
+                aria-hidden="true"
+              />
+              <span>Previous Piece</span>
+            </span>
+            <span className="font-serif text-sm text-muted group-hover:text-ink transition-colors mt-0.5 line-clamp-1">
               {prev.title || 'Untitled'}
-            </p>
+            </span>
           </Link>
         ) : (
-          <div className="text-xs text-muted/50 uppercase tracking-wider">&larr; First in this section</div>
+          <span className="text-xs text-muted/60 uppercase tracking-wider">First in {sectionLabel}</span>
         )}
       </div>
 
-      <div className="sm:text-right">
+      <div className="min-w-0 text-right">
         {next ? (
-          <Link href={getHref(next)} className="group block focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4">
-            <span className="text-xs uppercase tracking-wider text-muted">Newer &rarr;</span>
-            <p className="font-serif text-lg text-ink font-normal group-hover:text-moss group-hover:underline group-hover:underline-offset-2 transition-colors mt-1 line-clamp-1">
+          <Link
+            href={getHref(next)}
+            className="group inline-flex flex-col items-end focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-sm"
+          >
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7A5238] group-hover:text-ink transition-colors">
+              <span>Next Piece</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="font-serif text-sm text-muted group-hover:text-ink transition-colors mt-0.5 line-clamp-1">
               {next.title || 'Untitled'}
-            </p>
+            </span>
           </Link>
         ) : (
-          <div className="text-xs text-muted/50 uppercase tracking-wider">Latest piece &rarr;</div>
+          <span className="text-xs text-muted/60 uppercase tracking-wider">Latest piece</span>
         )}
       </div>
     </nav>

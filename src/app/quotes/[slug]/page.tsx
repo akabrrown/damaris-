@@ -1,10 +1,14 @@
 import React from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import { ArrowLeft } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getSiteSettings, getPostComments } from '@/lib/queries';
 import { PrevNextNav } from '@/components/prev-next-nav';
 import { ShareButton } from '@/components/share-button';
+import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
+import { RevealOnScroll } from '@/components/motion-primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,50 +44,92 @@ export default async function QuoteDetailPage({ params }: PageProps) {
   ]);
 
   const formattedDate = post.published_at
-    ? new Date(post.published_at).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+    ? new Date(post.published_at)
+        .toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        })
+        .toUpperCase()
     : '';
 
+  const authorName =
+    post.attribution ||
+    (settings?.author_name && settings.author_name !== '[Author Name]'
+      ? settings.author_name
+      : 'Caroline Damaris Donkor');
+
   return (
-    <article className="max-w-[52ch] mx-auto py-12 sm:py-20 text-center">
-      <div className="w-12 h-1 bg-sage mx-auto mb-8" aria-hidden="true" />
-
-      {/* Quote Heading & Body */}
-      <blockquote className="font-serif italic text-2xl sm:text-4xl text-ink leading-relaxed font-normal">
-        &ldquo;{post.body_md}&rdquo;
-      </blockquote>
-
-      {/* Attribution & Date */}
-      <div className="mt-8 text-sm uppercase tracking-wider text-muted">
-        <p className="font-medium">
-          {post.attribution ? `— ${post.attribution}` : `— ${settings?.author_name || 'Author'}`}
-        </p>
-        <time dateTime={post.published_at || ''} className="text-xs text-muted/70 block mt-1">
-          {formattedDate}
-        </time>
-      </div>
-
-      {/* Share Button */}
-      <div className="mt-12 pt-6 border-t border-line/60 flex items-center justify-center">
+    <article className="max-w-[700px] mx-auto py-2 sm:py-6">
+      {/* Top Bar: Back + Share */}
+      <div className="flex items-center justify-between gap-4 mb-10">
+        <Link
+          href="/quotes"
+          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
+        >
+          <ArrowLeft
+            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
+            aria-hidden="true"
+          />
+          <span>Back</span>
+        </Link>
         <ShareButton title={`Quote: "${post.body_md.slice(0, 60)}"`} excerpt={post.body_md} />
       </div>
 
+      {/* Decorative Quote Card (Website.pdf Page 4) */}
+      <RevealOnScroll>
+        <div className="relative rounded-[28px] border-[2.5px] border-[#9B8E78] bg-paper px-6 sm:px-12 py-14 sm:py-16 text-center my-8">
+          <span
+            aria-hidden="true"
+            className="absolute -top-7 left-7 sm:left-10 bg-paper px-3 font-serif text-7xl sm:text-8xl leading-none text-[#9B8E78] select-none"
+          >
+            &ldquo;
+          </span>
+
+          <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto">
+            {post.body_md}
+          </blockquote>
+
+          <div className="mt-8 text-lg sm:text-xl font-serif text-ink/85">
+            &ndash; {authorName}
+          </div>
+
+          {formattedDate && (
+            <time
+              dateTime={post.published_at || ''}
+              className="block mt-2 text-xs uppercase tracking-wider text-muted font-sans"
+            >
+              {formattedDate}
+            </time>
+          )}
+
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-9 right-7 sm:right-10 bg-paper px-3 font-serif text-7xl sm:text-8xl leading-none text-[#9B8E78] select-none"
+          >
+            &rdquo;
+          </span>
+        </div>
+      </RevealOnScroll>
+
       {/* Prev / Next Navigation */}
-      <div className="text-left">
-        <PrevNextNav prev={prev} next={next} sectionLabel="quotes" />
-      </div>
+      <PrevNextNav prev={prev} next={next} sectionLabel="quotes" />
+
+      {/* Keep Reading Subscribe Banner */}
+      <RevealOnScroll>
+        <SubscribeForm
+          layout="banner"
+          heading="Keep Reading"
+          helper="Subscribe to get new writings, reflections and more."
+        />
+      </RevealOnScroll>
 
       {/* Reader Comments Section */}
-      <div className="text-left mt-8">
-        <CommentsSection
-          postId={post.id}
-          allowComments={post.allow_comments ?? true}
-          initialComments={comments}
-        />
-      </div>
+      <CommentsSection
+        postId={post.id}
+        allowComments={post.allow_comments ?? true}
+        initialComments={comments}
+      />
     </article>
   );
 }

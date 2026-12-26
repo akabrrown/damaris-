@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
 import Link from 'next/link';
 import { Post, PostKind } from '@/lib/types';
 import { calculateReadingTime } from '@/lib/reading-time';
 import { getPiecePath } from '@/lib/routing';
-import { ArrowUpRight, BookOpen, Feather, Quote as QuoteIcon, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calendar } from 'lucide-react';
+import { BotanicalSprig } from './botanical-art';
+import { RevealOnScroll } from './motion-primitives';
 
 interface RecentWritingShowcaseProps {
   posts: Post[];
@@ -13,261 +15,381 @@ interface RecentWritingShowcaseProps {
 
 type FilterKind = 'all' | PostKind;
 
-const KIND_METADATA: Record<PostKind, { label: string; singular: string; plural: string; icon: React.ComponentType<{ className?: string }> }> = {
-  poem: { label: 'Poetry', singular: 'poem', plural: 'poems', icon: Feather },
-  story: { label: 'Stories', singular: 'story', plural: 'stories', icon: BookOpen },
-  reflection: { label: 'Reflections', singular: 'reflection', plural: 'reflections', icon: Sparkles },
-  quote: { label: 'Quotes', singular: 'quote', plural: 'quotes', icon: QuoteIcon },
+const KIND_METADATA: Record<
+  PostKind,
+  { label: string; singular: string; plural: string }
+> = {
+  poem: { label: 'Poetry', singular: 'poem', plural: 'poems' },
+  story: { label: 'Stories', singular: 'story', plural: 'stories' },
+  reflection: { label: 'Reflections', singular: 'reflection', plural: 'reflections' },
+  quote: { label: 'Quotes', singular: 'quote', plural: 'quotes' },
 };
+
+const FILTER_TABS: { key: FilterKind; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'poem', label: 'Poetry' },
+  { key: 'story', label: 'Stories' },
+  { key: 'reflection', label: 'Reflections' },
+  { key: 'quote', label: 'Quotes' },
+];
 
 export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
   const [activeFilter, setActiveFilter] = useState<FilterKind>('all');
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
 
   const filteredPosts = useMemo(() => {
     if (activeFilter === 'all') return posts;
     return posts.filter((p) => p.kind === activeFilter);
   }, [posts, activeFilter]);
 
-  const counts = useMemo(() => {
-    return {
+  const counts = useMemo(
+    () => ({
       all: posts.length,
       poem: posts.filter((p) => p.kind === 'poem').length,
       story: posts.filter((p) => p.kind === 'story').length,
       reflection: posts.filter((p) => p.kind === 'reflection').length,
       quote: posts.filter((p) => p.kind === 'quote').length,
-    };
-  }, [posts]);
+    }),
+    [posts]
+  );
 
-  // Lead piece (first piece) and secondary pieces
+  // Measure active tab to drive sliding olive pill indicator
+  const measureActiveTab = () => {
+    const activeBtn = tabRefs.current[activeFilter];
+    const listEl = tabListRef.current;
+    if (!activeBtn || !listEl) return;
+    const listRect = listEl.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    if (btnRect.width === 0) return;
+    setPillStyle({
+      left: btnRect.left - listRect.left + listEl.scrollLeft,
+      width: btnRect.width,
+      ready: true,
+    });
+  };
+
+  useLayoutEffect(() => {
+    measureActiveTab();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFilter, posts.length]);
+
+  useEffect(() => {
+    window.addEventListener('resize', measureActiveTab);
+    return () => window.removeEventListener('resize', measureActiveTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeFilter]);
+
   const [leadPiece, ...gridPieces] = filteredPosts;
 
   const formatDate = (dateStr?: string | null) => {
     if (!dateStr) return '';
     try {
-      return new Date(dateStr).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      });
+      return new Date(dateStr)
+        .toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })
+        .toUpperCase();
     } catch {
       return '';
     }
   };
 
+  const viewAllHref =
+    activeFilter === 'all'
+      ? '/poetry'
+      : activeFilter === 'poem'
+      ? '/poetry'
+      : activeFilter === 'story'
+      ? '/stories'
+      : activeFilter === 'reflection'
+      ? '/reflections'
+      : '/quotes';
+
   return (
-    <section aria-labelledby="recent-heading" className="space-y-8">
-      {/* Genre Filter Pills */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-        <h2 id="recent-heading" className="sr-only">Writing</h2>
+    <section aria-labelledby="recent-heading" className="space-y-8 sm:space-y-10">
+      <h2 id="recent-heading" className="sr-only">
+        Writing
+      </h2>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter writing by kind">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeFilter === 'all'}
-            onClick={() => setActiveFilter('all')}
-            className={`px-3.5 py-1.5 text-xs font-sans uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-sage border border-ink text-ink font-semibold shadow-2xs'
-                : 'border border-line/80 bg-paper hover:bg-paper-deep text-muted hover:text-ink'
-            }`}
-          >
-            All <span className="text-[10px] opacity-75 ml-1">({counts.all})</span>
-          </button>
+      {/* Filter Bar with Sliding Olive Pill Indicator (Website.pdf Page 1) */}
+      <div className="flex items-center gap-4 border-b border-line pb-4">
+        <div
+          ref={tabListRef}
+          role="tablist"
+          aria-label="Filter writing by kind"
+          className="relative flex items-center overflow-x-auto no-scrollbar gap-1 sm:gap-2 py-0.5"
+        >
+          {/* Animated sliding background pill */}
+          {pillStyle.ready && (
+            <span
+              aria-hidden="true"
+              className="absolute top-0.5 bottom-0.5 rounded-full bg-moss/85 shadow-xs pointer-events-none transition-all duration-300"
+              style={{
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                transitionTimingFunction: 'cubic-bezier(0.34, 1.32, 0.64, 1)',
+              }}
+            />
+          )}
 
-          {(['poem', 'story', 'reflection', 'quote'] as PostKind[]).map((kind) => {
-            const meta = KIND_METADATA[kind];
-            const isSelected = activeFilter === kind;
+          {FILTER_TABS.map((tab, index) => {
+            const isSelected = activeFilter === tab.key;
+            const count = counts[tab.key];
+
             return (
-              <button
-                key={kind}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveFilter(kind)}
-                className={`px-3.5 py-1.5 text-xs font-sans uppercase tracking-wider transition-all duration-200 cursor-pointer ${
-                  isSelected
-                    ? 'bg-sage border border-ink text-ink font-semibold shadow-2xs'
-                    : 'border border-line/80 bg-paper hover:bg-paper-deep text-muted hover:text-ink'
-                }`}
-              >
-                {meta.label} <span className="text-[10px] opacity-75 ml-1">({counts[kind]})</span>
-              </button>
+              <React.Fragment key={tab.key}>
+                {index > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-px bg-line/90 shrink-0"
+                  />
+                )}
+                <button
+                  ref={(el) => {
+                    tabRefs.current[tab.key] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveFilter(tab.key)}
+                  className={`relative z-10 px-3.5 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-sans whitespace-nowrap cursor-pointer transition-colors duration-200 active:scale-95 ${
+                    isSelected
+                      ? pillStyle.ready
+                        ? 'text-paper font-semibold'
+                        : 'bg-moss/85 text-paper font-semibold'
+                      : 'text-ink/80 hover:text-ink font-medium'
+                  }`}
+                >
+                  {tab.label}{' '}
+                  <span className="text-[11px] opacity-80">({count})</span>
+                </button>
+              </React.Fragment>
             );
           })}
         </div>
       </div>
 
-      {filteredPosts.length === 0 ? (
-        <div className="py-20 text-center border border-dashed border-line bg-paper-deep/30 px-6">
-          <p className="font-serif italic text-xl text-muted">
-            {activeFilter === 'all'
-              ? 'Nothing here yet. The first piece is on its way.'
-              : `No ${KIND_METADATA[activeFilter].plural} published yet. The next piece is taking shape.`}
-          </p>
-          {activeFilter !== 'all' && (
-            <button
-              type="button"
-              onClick={() => setActiveFilter('all')}
-              className="mt-4 px-4 py-2 border border-line bg-paper hover:bg-paper-deep text-xs uppercase tracking-wider text-ink transition-colors cursor-pointer"
-            >
-              View all writing
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {/* Featured Lead Editorial Card */}
-          {leadPiece && (
-            <article className="border border-ink bg-sage hover:bg-sage/85 text-ink transition-all duration-300 relative group p-6 sm:p-10 shadow-xs">
-              <Link
-                href={getPiecePath(leadPiece.kind, leadPiece.slug)}
-                className="block focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4"
+      {/* Filtered Content Panel */}
+      <div key={activeFilter} className="panel-swap space-y-10 sm:space-y-12">
+        {filteredPosts.length === 0 ? (
+          <div className="py-20 text-center rounded-2xl border border-dashed border-line bg-paper-deep/40 px-6">
+            <BotanicalSprig className="w-16 h-16 mx-auto text-muted/45 mb-4" />
+            <p className="font-serif italic text-xl text-muted">
+              {activeFilter === 'all'
+                ? 'Nothing here yet. The first piece is on its way.'
+                : `No ${KIND_METADATA[activeFilter].plural} published yet. The next piece is taking shape.`}
+            </p>
+            {activeFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setActiveFilter('all')}
+                className="btn-tactile mt-5 px-5 py-2 rounded-full border border-ink/30 bg-paper hover:bg-sage-soft text-xs uppercase tracking-wider text-ink cursor-pointer"
               >
-                {/* Meta Badge Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs uppercase tracking-wider text-ink/80 mb-4 pb-3 border-b border-ink/20">
-                  <div className="flex items-center space-x-2">
-                    <span className="px-2 py-0.5 bg-paper border border-ink text-ink text-[10px] font-sans font-semibold tracking-widest uppercase">
-                      {KIND_METADATA[leadPiece.kind].singular}
-                    </span>
-                    <span className="text-ink/40" aria-hidden="true">&bull;</span>
-                    <span className="text-ink/80 font-medium">Featured piece</span>
-                  </div>
-                  <div className="flex items-center space-x-3 text-ink/80 font-medium">
-                    <time dateTime={leadPiece.published_at || ''}>{formatDate(leadPiece.published_at)}</time>
-                    {(leadPiece.kind === 'story' || leadPiece.kind === 'reflection') && (
-                      <>
-                        <span aria-hidden="true">&bull;</span>
-                        <span>{calculateReadingTime(leadPiece.body_md)}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
+                View all writing
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {/* Featured Piece Card (Website.pdf Page 1) */}
+            {leadPiece && (
+              <RevealOnScroll>
+                <article className="editorial-card rounded-2xl border border-line bg-[#F6F2E8] p-5 sm:p-8 md:p-10 shadow-[0_2px_12px_-6px_rgba(35,39,32,0.08)] group">
+                  <Link
+                    href={getPiecePath(leadPiece.kind, leadPiece.slug)}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-xl"
+                  >
+                    {/* Left Copy Column */}
+                    <div className="md:col-span-6 space-y-4">
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] sm:text-[11px] font-sans font-semibold tracking-widest uppercase">
+                        Featured {KIND_METADATA[leadPiece.kind].singular}
+                      </span>
 
-                {/* Content */}
-                <div className={leadPiece.featured_image_path ? "grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center" : "max-w-[760px] space-y-4"}>
-                  <div className={leadPiece.featured_image_path ? "md:col-span-7 space-y-4" : "space-y-4"}>
-                    <h3 className="font-serif text-2xl sm:text-4xl text-ink font-normal leading-tight tracking-tight group-hover:underline group-hover:underline-offset-4 transition-all">
-                      {leadPiece.title}
-                    </h3>
+                      <h3 className="font-serif text-3xl sm:text-4xl text-ink font-normal leading-[1.14] tracking-tight group-hover:text-moss transition-colors duration-200">
+                        {leadPiece.title || 'Untitled'}
+                      </h3>
 
-                    {leadPiece.kind === 'quote' ? (
-                      <blockquote className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed my-4">
-                        &ldquo;{leadPiece.body_md}&rdquo;
-                      </blockquote>
-                    ) : (
-                      <p className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed my-3 line-clamp-3">
-                        &ldquo;{leadPiece.excerpt || leadPiece.body_md.slice(0, 200)}&hellip;&rdquo;
-                      </p>
-                    )}
-                  </div>
+                      {leadPiece.kind === 'quote' ? (
+                        <blockquote className="font-serif italic text-lg sm:text-xl text-ink/85 leading-relaxed">
+                          &ldquo;{leadPiece.body_md}&rdquo;
+                        </blockquote>
+                      ) : (
+                        <p className="font-serif italic text-lg sm:text-xl text-ink/85 leading-relaxed line-clamp-3">
+                          &ldquo;{leadPiece.excerpt || leadPiece.body_md.slice(0, 180)}&hellip;&rdquo;
+                        </p>
+                      )}
 
-                  {leadPiece.featured_image_path && (
-                    <div className="md:col-span-5 flex justify-center md:justify-end">
-                      <div className="w-full max-w-[220px] sm:max-w-[280px] md:max-w-none p-1.5 sm:p-2 bg-paper/60 border border-ink/25 shadow-xs">
-                        <div className="w-full aspect-[4/3] sm:aspect-[16/10] overflow-hidden border border-ink/15 bg-paper-deep">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <div className="flex items-center gap-2 text-xs text-muted uppercase tracking-wider font-medium pt-1">
+                        <Calendar className="w-3.5 h-3.5 text-muted/80" aria-hidden="true" />
+                        <time dateTime={leadPiece.published_at || ''}>
+                          {formatDate(leadPiece.published_at)}
+                        </time>
+                        {(leadPiece.kind === 'story' || leadPiece.kind === 'reflection') && (
+                          <>
+                            <span aria-hidden="true">&middot;</span>
+                            <span>{calculateReadingTime(leadPiece.body_md)} min read</span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="pt-2 border-t border-line/60">
+                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7A5238] group-hover:text-ink transition-colors">
+                          Read the {KIND_METADATA[leadPiece.kind].singular}
+                          <ArrowRight
+                            className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Right Artwork Column */}
+                    <div className="md:col-span-6">
+                      <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-line/70 bg-paper-deep flex items-center justify-center">
+                        {leadPiece.featured_image_path ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
                           <img
                             src={leadPiece.featured_image_path}
                             alt={leadPiece.featured_image_alt || leadPiece.title || 'Featured piece artwork'}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                           />
-                        </div>
+                        ) : (
+                          <div className="w-full h-full bg-[#EFEBE0] flex items-center justify-center p-8">
+                            <BotanicalSprig className="w-28 h-28 sm:w-32 sm:h-32 text-ink/55 transition-transform duration-700 ease-out group-hover:scale-105 group-hover:-rotate-3" />
+                          </div>
+                        )}
                       </div>
                     </div>
-                  )}
-                </div>
+                  </Link>
+                </article>
+              </RevealOnScroll>
+            )}
 
-                {/* Read Action */}
-                <div className="mt-6 pt-4 border-t border-ink/20 flex items-center justify-between text-sm font-medium text-ink">
-                  <span className="inline-flex items-center gap-1.5 group-hover:underline font-serif italic text-base">
-                    Read <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-            </article>
-          )}
-
-          {/* Pinterest-style Masonry / Editorial Cards Grid */}
-          {gridPieces.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {gridPieces.map((piece) => {
-                const href = getPiecePath(piece.kind, piece.slug);
-                const readingTime = (piece.kind === 'story' || piece.kind === 'reflection')
-                  ? calculateReadingTime(piece.body_md)
-                  : null;
-
-                return (
-                  <article
-                    key={piece.id}
-                    className="border border-ink bg-sage hover:bg-sage/85 text-ink p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1 hover:shadow-xs"
+            {/* Latest Writings 3-Column Grid (Website.pdf Page 1) */}
+            {gridPieces.length > 0 && (
+              <div className="space-y-5">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-serif text-2xl sm:text-3xl text-ink font-normal tracking-tight">
+                    Latest Writings
+                  </h3>
+                  <Link
+                    href={viewAllHref}
+                    className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#7A5238] hover:text-ink transition-colors"
                   >
-                    <Link
-                      href={href}
-                      className="block focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4 flex-1 flex flex-col justify-between"
-                    >
-                      <div>
-                        {/* Top Category Tag + Date */}
-                        <div className="flex items-center justify-between text-xs uppercase tracking-wider text-ink/80 mb-3 pb-2 border-b border-ink/20">
-                          <span className="inline-flex items-center px-2 py-0.5 bg-paper border border-ink text-ink text-[10px] font-semibold tracking-widest">
-                            {piece.kind}
-                          </span>
-                          <time dateTime={piece.published_at || ''} className="text-[11px] font-medium">
-                            {formatDate(piece.published_at)}
-                          </time>
-                        </div>
+                    <span>View all</span>
+                    <ArrowRight
+                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </div>
 
-                        {/* Featured Image Thumbnail (if available) */}
-                        {piece.featured_image_path && (
-                          <div className="mb-4 p-1 bg-paper/50 border border-ink/20 shadow-2xs">
-                            <div className="h-28 sm:h-36 md:h-40 w-full overflow-hidden border border-ink/15 bg-paper-deep">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={piece.featured_image_path}
-                                alt={piece.featured_image_alt || piece.title || 'Artwork preview'}
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                              />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                  {gridPieces.map((piece, idx) => {
+                    const href = getPiecePath(piece.kind, piece.slug);
+                    const readingTime =
+                      piece.kind === 'story' || piece.kind === 'reflection'
+                        ? calculateReadingTime(piece.body_md)
+                        : null;
+
+                    return (
+                      <RevealOnScroll key={piece.id} delay={Math.min(idx * 65, 320)}>
+                        <article className="editorial-card h-full rounded-2xl border border-line bg-[#F6F2E8] overflow-hidden flex flex-col group shadow-[0_2px_10px_-6px_rgba(35,39,32,0.08)]">
+                          <Link
+                            href={href}
+                            className="flex flex-col h-full focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-[-2px] rounded-2xl"
+                          >
+                            {/* Top Thumbnail / Botanical Fallback */}
+                            <div className="p-2.5 pb-0">
+                              <div className="aspect-[4/3] w-full rounded-xl overflow-hidden border border-line/60 bg-[#EFEBE0] flex items-center justify-center">
+                                {piece.featured_image_path ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={piece.featured_image_path}
+                                    alt={piece.featured_image_alt || piece.title || 'Artwork preview'}
+                                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                  />
+                                ) : (
+                                  <BotanicalSprig className="w-20 h-20 text-ink/55 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2" />
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        )}
 
-                        {/* Title */}
-                        <h3 className="font-serif text-xl sm:text-2xl text-ink font-normal leading-snug mb-3 group-hover:underline group-hover:underline-offset-2 transition-all">
-                          {piece.title}
-                        </h3>
+                            {/* Body */}
+                            <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                              <div>
+                                {/* Pill + Date */}
+                                <div className="flex items-center justify-between gap-2 mb-3">
+                                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-sage text-ink text-[10px] font-sans font-semibold tracking-widest uppercase">
+                                    {KIND_METADATA[piece.kind].label === 'Stories'
+                                      ? 'Stories'
+                                      : piece.kind}
+                                  </span>
+                                  <time
+                                    dateTime={piece.published_at || ''}
+                                    className="text-[11px] text-muted uppercase tracking-wider font-medium"
+                                  >
+                                    {formatDate(piece.published_at)}
+                                  </time>
+                                </div>
 
-                        {/* Excerpt by Kind */}
-                        {piece.kind === 'quote' ? (
-                          <blockquote className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed my-3">
-                            &ldquo;{piece.body_md}&rdquo;
-                          </blockquote>
-                        ) : piece.kind === 'poem' ? (
-                          <div className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed mb-3 whitespace-pre-line">
-                            &ldquo;{piece.excerpt || piece.body_md.split('\n').slice(0, 3).join('\n')}&rdquo;
-                          </div>
-                        ) : (
-                          <p className="font-serif italic text-xl sm:text-2xl text-ink leading-relaxed mb-3 line-clamp-3">
-                            &ldquo;{piece.excerpt || piece.body_md.slice(0, 160)}&rdquo;
-                          </p>
-                        )}
-                      </div>
+                                <h4 className="font-serif text-xl sm:text-2xl text-ink font-medium leading-snug mb-2 group-hover:text-moss transition-colors">
+                                  {piece.title || 'Untitled'}
+                                </h4>
 
-                      {/* Footer Info */}
-                      <div className="mt-4 pt-3 border-t border-ink/20 flex items-center justify-between text-xs text-ink/80 font-medium">
-                        <span>{readingTime || (piece.attribution ? `— ${piece.attribution}` : null)}</span>
-                        <span className="inline-flex items-center text-ink group-hover:underline font-medium">
-                          Read &rarr;
-                        </span>
-                      </div>
-                    </Link>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
+                                {piece.kind === 'quote' ? (
+                                  <blockquote className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">
+                                    &ldquo;{piece.body_md}&rdquo;
+                                  </blockquote>
+                                ) : piece.kind === 'poem' ? (
+                                  <p className="font-serif italic text-base text-ink/85 leading-relaxed whitespace-pre-line line-clamp-3">
+                                    &ldquo;
+                                    {piece.excerpt ||
+                                      piece.body_md.split('\n').slice(0, 3).join('\n')}
+                                    &rdquo;
+                                  </p>
+                                ) : (
+                                  <p className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">
+                                    {piece.excerpt || piece.body_md.slice(0, 140)}
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* Card Footer */}
+                              <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between text-xs font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#7A5238] group-hover:text-ink transition-colors">
+                                  Read
+                                  <ArrowUpRight
+                                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                                {readingTime && (
+                                  <span className="text-muted text-[11px]">
+                                    {readingTime} min read
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </Link>
+                        </article>
+                      </RevealOnScroll>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 }

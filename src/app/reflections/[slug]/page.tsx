@@ -1,12 +1,16 @@
 import React from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
+import { ArrowLeft, Calendar } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getPostComments } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
 import { calculateReadingTime } from '@/lib/reading-time';
 import { PrevNextNav } from '@/components/prev-next-nav';
 import { ShareButton } from '@/components/share-button';
+import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
+import { RevealOnScroll } from '@/components/motion-primitives';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,68 +50,93 @@ export default async function ReflectionDetailPage({ params }: PageProps) {
   const bodyHtml = sanitizeMarkdown(post.body_md);
 
   const formattedDate = post.published_at
-    ? new Date(post.published_at).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      })
+    ? new Date(post.published_at)
+        .toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+        })
+        .toUpperCase()
     : '';
 
   return (
-    <article className="max-w-[62ch] mx-auto py-6 sm:py-12">
-      {/* Header */}
-      <header className="mb-10 sm:mb-12">
-        <div className="flex items-center space-x-2 text-xs uppercase tracking-wider text-muted mb-3">
-          <span>Reflection</span>
-          <span>&middot;</span>
-          <span>{readingTime} min read</span>
-          <span>&middot;</span>
-          <time dateTime={post.published_at || ''}>{formattedDate}</time>
-        </div>
-        <h1 className="font-serif text-3xl sm:text-5xl text-ink font-normal leading-tight tracking-tight">
-          {post.title}
-        </h1>
-        {post.excerpt && (
-          <p className="font-serif italic text-xl sm:text-2xl text-ink mt-4 leading-relaxed">
-            &ldquo;{post.excerpt}&rdquo;
-          </p>
-        )}
-      </header>
+    <article className="max-w-[720px] mx-auto py-2 sm:py-6">
+      {/* Top Bar: Back to home + Share */}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <Link
+          href="/"
+          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
+        >
+          <ArrowLeft
+            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
+            aria-hidden="true"
+          />
+          <span>Back to home</span>
+        </Link>
+        <ShareButton title={post.title || 'Reflection'} excerpt={post.excerpt || undefined} />
+      </div>
 
-      {/* Featured Artwork Vignette */}
+      {/* Full-width Rounded Cover Image Banner */}
       {post.featured_image_path && (
-        <figure className="my-6 sm:my-10 flex flex-col items-center">
-          <div className="w-full max-w-[280px] sm:max-w-[440px] md:max-w-[580px] p-1.5 sm:p-2 bg-paper/60 border border-ink/25 shadow-xs">
-            <div className="w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden border border-ink/15 bg-paper-deep">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.featured_image_path}
-                alt={post.featured_image_alt || post.title || 'Reflection featured artwork'}
-                className="w-full h-full object-cover"
-              />
-            </div>
+        <figure className="mb-8 hero-enter">
+          <div className="w-full aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden border border-line bg-paper-deep shadow-xs">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={post.featured_image_path}
+              alt={post.featured_image_alt || post.title || 'Reflection featured artwork'}
+              className="w-full h-full object-cover"
+            />
           </div>
           {post.featured_image_caption && (
-            <figcaption className="text-xs text-muted font-sans italic text-center mt-2.5 max-w-md">
+            <figcaption className="text-xs text-muted font-sans italic text-center mt-2">
               {post.featured_image_caption}
             </figcaption>
           )}
         </figure>
       )}
 
-      {/* Prose Body */}
-      <div
-        className="prose-reading leading-relaxed"
-        dangerouslySetInnerHTML={{ __html: bodyHtml }}
-      />
+      {/* Header */}
+      <RevealOnScroll>
+        <header className="mb-8 pb-6 border-b border-line">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-widest mb-4">
+            Reflection
+          </span>
+          <h1 className="font-serif text-3xl sm:text-5xl text-ink font-normal leading-tight tracking-tight">
+            {post.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted font-medium mt-4">
+            <Calendar className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+            <time dateTime={post.published_at || ''}>{formattedDate}</time>
+            <span aria-hidden="true">&middot;</span>
+            <span>{readingTime} min read</span>
+          </div>
+          {post.excerpt && (
+            <p className="font-serif italic text-xl text-ink/85 mt-4 leading-relaxed">
+              &ldquo;{post.excerpt}&rdquo;
+            </p>
+          )}
+        </header>
+      </RevealOnScroll>
 
-      {/* Share Button */}
-      <div className="mt-12 pt-6 border-t border-line/60 flex items-center justify-between">
-        <ShareButton title={post.title || 'Reflection'} excerpt={post.excerpt || undefined} />
-      </div>
+      {/* Prose Body */}
+      <RevealOnScroll delay={80}>
+        <div
+          className="prose-reading leading-relaxed max-w-[62ch]"
+          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+        />
+      </RevealOnScroll>
 
       {/* Prev / Next Navigation */}
       <PrevNextNav prev={prev} next={next} sectionLabel="reflections" />
+
+      {/* Keep Reading Subscribe Banner */}
+      <RevealOnScroll>
+        <SubscribeForm
+          layout="banner"
+          heading="Keep Reading"
+          helper="Subscribe to get new writings, reflections and more."
+        />
+      </RevealOnScroll>
 
       {/* Reader Comments Section */}
       <CommentsSection

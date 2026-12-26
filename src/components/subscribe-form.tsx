@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
+import { BookOpen } from 'lucide-react';
 
 interface SubscribeFormProps {
-  layout?: 'panel' | 'compact';
+  layout?: 'panel' | 'compact' | 'banner';
   heading?: string;
   helper?: string;
 }
@@ -45,12 +46,17 @@ export function SubscribeForm({
 
         if (!res.ok) {
           setStatus('error');
-          setMessage(data.detail || 'Something went wrong on our side and your address was not saved. Please try again.');
+          setMessage(
+            data.detail ||
+              'Something went wrong on our side and your address was not saved. Please try again.'
+          );
           return;
         }
 
         setStatus('success');
-        setMessage('Almost there. Check your inbox and press the confirmation link. If it is not there in a few minutes, look in spam.');
+        setMessage(
+          'Almost there. Check your inbox and press the confirmation link. If it is not there in a few minutes, look in spam.'
+        );
         setEmail('');
       } catch {
         setStatus('error');
@@ -59,13 +65,105 @@ export function SubscribeForm({
     });
   };
 
+  if (layout === 'banner') {
+    return (
+      <section
+        aria-label={heading || 'Keep Reading'}
+        className="w-full rounded-2xl bg-sage/65 border border-line px-5 sm:px-8 py-5 sm:py-6 my-10"
+      >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+            <BookOpen
+              className="w-7 h-7 sm:w-8 sm:h-8 text-ink/85 shrink-0 stroke-[1.5]"
+              aria-hidden="true"
+            />
+            <div>
+              <h3 className="font-serif text-xl sm:text-2xl text-ink font-medium leading-tight">
+                {heading || 'Keep Reading'}
+              </h3>
+              <p className="text-xs sm:text-sm text-ink/75 mt-0.5 leading-snug">
+                {helper || 'Subscribe to get new writings, reflections and more.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full md:w-auto md:min-w-[340px]">
+            {status === 'success' ? (
+              <div
+                role="status"
+                className="px-4 py-2.5 rounded-lg bg-paper border border-ink/20 text-ink text-xs sm:text-sm"
+              >
+                {message}
+              </div>
+            ) : (
+              <form
+                action="/api/subscribe"
+                method="POST"
+                onSubmit={handleSubmit}
+                className="flex flex-col sm:flex-row gap-2"
+                noValidate
+              >
+                <div className="hidden" aria-hidden="true">
+                  <label htmlFor="website-banner">Website</label>
+                  <input
+                    type="text"
+                    id="website-banner"
+                    name="website"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+                <label htmlFor="subscribe-email-banner" className="sr-only">
+                  Email address
+                </label>
+                <input
+                  type="email"
+                  id="subscribe-email-banner"
+                  name="email"
+                  required
+                  placeholder="Your email address"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (status === 'error') setStatus('idle');
+                  }}
+                  disabled={isPending}
+                  className="flex-1 px-4 py-2.5 bg-paper border border-ink/15 text-ink placeholder:text-muted/80 text-sm rounded-lg focus:outline-2 focus:outline-moss"
+                  aria-describedby={status === 'error' ? 'subscribe-error-banner' : undefined}
+                />
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="btn-tactile px-5 py-2.5 bg-ink hover:bg-ink/90 text-paper font-medium text-sm rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
+                >
+                  {isPending ? 'Sending…' : 'Subscribe'}
+                </button>
+              </form>
+            )}
+            {status === 'error' && (
+              <p
+                id="subscribe-error-banner"
+                role="alert"
+                className="mt-1.5 text-xs text-alert font-medium"
+              >
+                {message}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   const isPanel = layout === 'panel';
 
   return (
     <div
       className={
         isPanel
-          ? 'bg-sage/30 border border-line p-6 sm:p-8 my-8'
+          ? 'bg-sage/35 border border-line rounded-2xl p-6 sm:p-8 my-8'
           : 'pt-6 border-t border-line my-6'
       }
     >
@@ -79,7 +177,7 @@ export function SubscribeForm({
       {status === 'success' ? (
         <div
           role="status"
-          className="p-4 bg-sage-soft border border-line text-ink text-sm leading-relaxed"
+          className="p-4 rounded-xl bg-sage-soft border border-line text-ink text-sm leading-relaxed"
         >
           {message}
         </div>
@@ -121,7 +219,7 @@ export function SubscribeForm({
                 if (status === 'error') setStatus('idle');
               }}
               disabled={isPending}
-              className="w-full px-4 py-3 bg-paper border border-ink text-ink placeholder:text-muted/70 text-base rounded-none focus:outline-2 focus:outline-moss"
+              className="w-full px-4 py-3 bg-paper border border-ink/80 text-ink placeholder:text-muted/75 text-base rounded-lg focus:outline-2 focus:outline-moss"
               aria-describedby={status === 'error' ? 'subscribe-error' : undefined}
             />
           </div>
@@ -129,7 +227,7 @@ export function SubscribeForm({
           <button
             type="submit"
             disabled={isPending}
-            className="px-6 py-3 bg-sage hover:bg-sage/80 border border-ink text-ink font-medium text-base rounded-none transition-colors duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
+            className="btn-tactile px-6 py-3 bg-ink hover:bg-ink/90 text-paper font-medium text-base rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
           >
             {isPending ? 'Sending…' : 'Subscribe'}
           </button>
@@ -137,11 +235,7 @@ export function SubscribeForm({
       )}
 
       {status === 'error' && (
-        <p
-          id="subscribe-error"
-          role="alert"
-          className="mt-2 text-sm text-alert"
-        >
+        <p id="subscribe-error" role="alert" className="mt-2 text-sm text-alert">
           {message}
         </p>
       )}
