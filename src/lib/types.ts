@@ -56,6 +56,16 @@ export interface SocialLink {
   url: string;
 }
 
+export interface CategoryConfigItem {
+  kind: PostKind;
+  label: string;
+  singular: string;
+  slug: string;
+  description: string;
+  show_in_nav: boolean;
+  sort_order: number;
+}
+
 export interface SiteSettings {
   id: number;
   site_title: string;
@@ -66,6 +76,8 @@ export interface SiteSettings {
   about_photo_alt: string | null;
   contact_email: string | null;
   social_links: SocialLink[];
+  featured_post_id: string | null;
+  category_config: CategoryConfigItem[];
   updated_at: string;
 }
 

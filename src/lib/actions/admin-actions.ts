@@ -398,6 +398,8 @@ export async function updateSiteSettingsAction(input: SiteSettingsInput) {
       about_photo_alt: validated.about_photo_alt || null,
       contact_email: validated.contact_email || null,
       social_links: validated.social_links,
+      featured_post_id: validated.featured_post_id || null,
+      category_config: validated.category_config || [],
     })
     .eq('id', 1);
 
@@ -407,6 +409,11 @@ export async function updateSiteSettingsAction(input: SiteSettingsInput) {
 
   revalidatePath('/');
   revalidatePath('/about');
+  revalidatePath('/writings');
+  revalidatePath('/poetry');
+  revalidatePath('/stories');
+  revalidatePath('/reflections');
+  revalidatePath('/quotes');
   revalidatePath('/admin/about');
 
   await recordAuditLog({

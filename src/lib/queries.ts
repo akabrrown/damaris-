@@ -4,6 +4,13 @@ import { Post, Book, SiteSettings, PostComment } from './types';
 import { PostKind } from './schemas';
 import { decodeCursor, encodeCursor } from './cursor';
 
+export const DEFAULT_CATEGORY_CONFIG = [
+  { kind: 'poem', label: 'Poetry', singular: 'Poem', slug: 'poetry', description: 'Poems and verses.', show_in_nav: true, sort_order: 1 },
+  { kind: 'story', label: 'Stories', singular: 'Story', slug: 'stories', description: 'Short fiction and narratives.', show_in_nav: true, sort_order: 2 },
+  { kind: 'reflection', label: 'Reflections', singular: 'Reflection', slug: 'reflections', description: 'Personal essays and notes.', show_in_nav: true, sort_order: 3 },
+  { kind: 'quote', label: 'Quotes', singular: 'Quote', slug: 'quotes', description: 'Lines and fragments to remember.', show_in_nav: true, sort_order: 4 },
+] as const;
+
 /**
  * Loads the singleton site_settings row (deduplicated per request via React.cache).
  */
@@ -12,12 +19,32 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings | null> => {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('site_settings')
+      .select('id, site_title, tagline, author_name, about_md, about_photo_path, about_photo_alt, contact_email, social_links, featured_post_id, category_config, updated_at')
+      .eq('id', 1)
+      .single();
+
+    if (!error && data) {
+      const settings = data as unknown as SiteSettings;
+      if (!Array.isArray(settings.category_config) || settings.category_config.length === 0) {
+        settings.category_config = DEFAULT_CATEGORY_CONFIG as unknown as SiteSettings['category_config'];
+      }
+      if (settings.featured_post_id === undefined) settings.featured_post_id = null;
+      return settings;
+    }
+
+    // Fallback for environments where the new columns have not been migrated yet.
+    const legacy = await supabase
+      .from('site_settings')
       .select('id, site_title, tagline, author_name, about_md, about_photo_path, about_photo_alt, contact_email, social_links, updated_at')
       .eq('id', 1)
       .single();
 
-    if (error || !data) return null;
-    return data as unknown as SiteSettings;
+    if (legacy.error || !legacy.data) return null;
+    return {
+      ...(legacy.data as unknown as Omit<SiteSettings, 'featured_post_id' | 'category_config'>),
+      featured_post_id: null,
+      category_config: DEFAULT_CATEGORY_CONFIG as unknown as SiteSettings['category_config'],
+    };
   } catch (err) {
     console.error('[Queries] Failed to load site_settings:', err);
     return null;
@@ -45,6 +72,79 @@ export const getRecentPosts = cache(async (limit = 6): Promise<Post[]> => {
     return [];
   }
 });
+
+/**
+ * Loads the manually selected featured post (published only).
+ * Returns null when no featured post is set or it is not published.
+ */
+export const getFeaturedPost = cache(async (featuredPostId: string | null | undefined): Promise<Post | null> => {
+  if (!featuredPostId) return null;
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from('posts')
+      .select('id, kind, slug, title, body_md, excerpt, attribution, allow_comments, featured_image_path, featured_image_alt, featured_image_caption, status, published_at, created_at, updated_at')
+      .eq('id', featuredPostId)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return data as unknown as Post;
+  } catch (err) {
+    console.error('[Queries] Failed to load featured post:', err);
+    return null;
+  }
+});
+
+/**
+ * Loads a paginated archive of all published posts across all kinds.
+ * Uses keyset pagination (published_at desc, id desc) for stable ordering.
+ */
+export async function getPaginatedPublishedPosts(
+  cursorString?: string,
+  limit = 12
+): Promise<PaginatedPostsResult> {
+  try {
+    const supabase = createPublicClient();
+    const pageSize = Math.max(1, Math.min(limit, 50));
+
+    let query = supabase
+      .from('posts')
+      .select('id, kind, slug, title, body_md, excerpt, attribution, allow_comments, featured_image_path, featured_image_alt, featured_image_caption, status, published_at, created_at, updated_at')
+      .eq('status', 'published')
+      .order('published_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(pageSize + 1);
+
+    if (cursorString) {
+      const cursor = decodeCursor(cursorString);
+      if (cursor) {
+        query = query.or(
+          `published_at.lt.${cursor.publishedAt},and(published_at.eq.${cursor.publishedAt},id.lt.${cursor.id})`
+        );
+      }
+    }
+
+    const { data, error } = await query;
+    if (error || !data) return { items: [], nextCursor: null };
+
+    const hasMore = data.length > pageSize;
+    const items = (hasMore ? data.slice(0, pageSize) : data) as unknown as Post[];
+
+    let nextCursor: string | null = null;
+    if (hasMore && items.length > 0) {
+      const last = items[items.length - 1];
+      if (last.published_at) {
+        nextCursor = encodeCursor(last.published_at, last.id);
+      }
+    }
+
+    return { items, nextCursor };
+  } catch (err) {
+    console.error('[Queries] Failed to load paginated published posts:', err);
+    return { items: [], nextCursor: null };
+  }
+}
 
 export interface PaginatedPostsResult {
   items: Post[];

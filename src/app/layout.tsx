@@ -8,6 +8,7 @@ import { SplashScreen } from '@/components/splash-screen';
 import { PwaRegister } from '@/components/pwa-register';
 import { JsonLd } from '@/components/json-ld';
 import { getSiteSettings } from '@/lib/queries';
+import { getCategoryConfig } from '@/lib/categories';
 import { getSiteUrl, resolveAbsoluteUrl, resolveAuthorName } from '@/lib/site-config';
 
 const newsreader = Newsreader({
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
     default: 'Caroline Damaris Donkor — Giving the unsaid a voice',
   },
   description:
-    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — writing that gives the unsaid a voice.',
+    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
   keywords: [
     'Caroline Damaris Donkor',
     'Ghanaian writer',
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
     types: {
-      'application/rss+xml': [{ url: `${SITE_URL}/feed.xml`, title: 'Caroline Damaris Donkor â€” RSS Feed' }],
+      'application/rss+xml': [{ url: `${SITE_URL}/feed.xml`, title: 'Caroline Damaris Donkor — RSS Feed' }],
     },
   },
   openGraph: {
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
     siteName: 'Caroline Damaris Donkor',
     title: 'Caroline Damaris Donkor — Giving the unsaid a voice',
     description:
-      'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
     images: [
       {
         url: DEFAULT_OG_IMAGE,
@@ -88,9 +89,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Caroline Damaris Donkor',
+    title: 'Caroline Damaris Donkor — Giving the unsaid a voice',
     description:
-      'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
     creator: '@carolinedonkor',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -122,6 +123,7 @@ export default async function RootLayout({
 }>) {
   const settings = await getSiteSettings().catch(() => null);
   const authorName = resolveAuthorName(settings?.author_name);
+  const categoryConfig = getCategoryConfig(settings);
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -132,7 +134,7 @@ export default async function RootLayout({
         url: SITE_URL,
         name: authorName,
         description:
-          'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
         inLanguage: 'en',
       },
       {
@@ -173,7 +175,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <PublicHeader authorName={authorName} />
+        <PublicHeader authorName={authorName} categories={categoryConfig} />
         <main id="main-content" className="flex-1 w-full max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 py-8 sm:py-12">
           {children}
         </main>

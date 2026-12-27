@@ -1,12 +1,22 @@
 import React from 'react';
-import { getRecentPosts } from '@/lib/queries';
+import { getFeaturedPost, getRecentPosts, getSiteSettings } from '@/lib/queries';
 import { AllWritingsHero } from '@/components/botanical-art';
-import { RecentWritingShowcase } from '@/components/recent-writing-showcase';
+import { FeaturedWritingSection, LatestWritingSection } from '@/components/home-writing-sections';
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const recentPosts = await getRecentPosts(12);
+  const settings = await getSiteSettings();
+  const [featuredPost, recentPosts] = await Promise.all([
+    getFeaturedPost(settings?.featured_post_id),
+    getRecentPosts(4),
+  ]);
+
+  // Latest Writing shows only the 2 most recently published write-ups.
+  // Exclude the manually featured write-up to avoid duplication.
+  const latestPosts = recentPosts
+    .filter((post) => post.id !== featuredPost?.id)
+    .slice(0, 2);
 
   return (
     <div className="space-y-10 sm:space-y-14">
@@ -16,8 +26,11 @@ export default async function HomePage() {
         subtitle="Poems, stories, reflections, and quotes."
       />
 
-      {/* Category Filter Tabs + Featured Piece + Latest Writings Grid */}
-      <RecentWritingShowcase posts={recentPosts} />
+      {/* Manually selected Featured Writing (independent, does not auto-rotate) */}
+      <FeaturedWritingSection post={featuredPost} />
+
+      {/* Latest Writing: only the 2 most recently published */}
+      <LatestWritingSection posts={latestPosts} />
     </div>
   );
 }

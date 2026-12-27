@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import { Metadata } from 'next';
-import { getRecentPosts } from '@/lib/queries';
+import Link from 'next/link';
+import { getPaginatedPublishedPosts } from '@/lib/queries';
 import { EntryRow } from '@/components/entry-row';
 import { BackButton } from '@/components/back-button';
 import { RevealOnScroll } from '@/components/motion-primitives';
@@ -13,8 +14,13 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
-export default async function AllWritingsPage() {
-  const posts = await getRecentPosts(100);
+interface PageProps {
+  searchParams: Promise<{ cursor?: string }>;
+}
+
+export default async function AllWritingsPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const { items, nextCursor } = await getPaginatedPublishedPosts(params.cursor, 12);
 
   return (
     <div className="max-w-[760px] mx-auto py-2 sm:py-6">
@@ -36,9 +42,9 @@ export default async function AllWritingsPage() {
         </header>
       </RevealOnScroll>
 
-      {posts.length > 0 ? (
+      {items.length > 0 ? (
         <div>
-          {posts.map((post, idx) => (
+          {items.map((post, idx) => (
             <RevealOnScroll key={post.id} delay={Math.min(idx * 45, 220)}>
               <EntryRow post={post} showKindLabel={true} />
             </RevealOnScroll>
@@ -51,6 +57,27 @@ export default async function AllWritingsPage() {
           </p>
         </div>
       )}
+
+      <nav aria-label="Pagination" className="mt-12 pt-6 border-t border-line flex items-center justify-between">
+        <div>
+          {params.cursor ? (
+            <Link href="/writings" className="group text-sm font-medium text-moss hover:text-ink underline underline-offset-4 min-h-[44px] inline-flex items-center gap-1">
+              <span className="transition-transform duration-200 group-hover:-translate-x-1">&larr;</span> Newest pieces
+            </Link>
+          ) : (
+            <span className="text-xs text-muted/60 uppercase tracking-wider">Viewing newest</span>
+          )}
+        </div>
+        <div>
+          {nextCursor ? (
+            <Link href={`/writings?cursor=${encodeURIComponent(nextCursor)}`} className="group text-sm font-medium text-moss hover:text-ink underline underline-offset-4 min-h-[44px] inline-flex items-center gap-1">
+              Older pieces <span className="transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+            </Link>
+          ) : (
+            items.length > 0 && <span className="text-xs text-muted/60 uppercase tracking-wider">End of list</span>
+          )}
+        </div>
+      </nav>
     </div>
   );
 }

@@ -117,6 +117,16 @@ export const socialLinkSchema = z.object({
   url: z.string().url().regex(/^https:\/\//, 'Social link must be HTTPS'),
 });
 
+export const categoryConfigItemSchema = z.object({
+  kind: postKindSchema,
+  label: z.string().trim().min(1).max(40),
+  singular: z.string().trim().min(1).max(40),
+  slug: z.string().trim().min(1).max(40),
+  description: z.string().trim().max(200).default(''),
+  show_in_nav: z.boolean().default(true),
+  sort_order: z.number().int().min(0).max(100).default(0),
+});
+
 export const siteSettingsSchema = z
   .object({
     site_title: z.string().trim().min(1).max(120),
@@ -127,6 +137,8 @@ export const siteSettingsSchema = z
     about_photo_alt: z.string().nullable().optional(),
     contact_email: z.string().email().max(254).nullable().optional(),
     social_links: z.array(socialLinkSchema).default([]),
+    featured_post_id: z.string().uuid().nullable().optional(),
+    category_config: z.array(categoryConfigItemSchema).default([]),
   })
   .superRefine((data, ctx) => {
     if (data.about_photo_path && (!data.about_photo_alt || data.about_photo_alt.trim() === '')) {
