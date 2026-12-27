@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Caroline Damaris Donkor',
     short_name: 'Caroline',
     description:
-      'A quiet, text-first home for the poetry, short stories, reflections, quotes, and books of Ghanaian writer Caroline Damaris Donkor.',
+      'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

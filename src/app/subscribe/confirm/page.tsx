@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { Suspense, useState, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -15,7 +15,7 @@ function ConfirmSubscriptionContent() {
   const handleConfirm = () => {
     if (!token) {
       setStatus('error');
-      setMessage('No confirmation token provided. Please check the link from your email.');
+      setMessage('This confirmation link seems incomplete. Please use the link from your email.');
       return;
     }
 
@@ -31,21 +31,21 @@ function ConfirmSubscriptionContent() {
 
         if (res.status === 410) {
           setStatus('expired');
-          setMessage('This confirmation link has expired. Enter your email again and we will send a new one.');
+          setMessage('This confirmation link has expired. Pop your email in again and Iâ€™ll send you a fresh one.');
           return;
         }
 
         if (!res.ok) {
           setStatus('error');
-          setMessage(data.detail || 'This confirmation link is invalid or has already been used.');
+          setMessage(data.detail || "This confirmation link doesn't work anymore. It may have already been used.");
           return;
         }
 
         setStatus('success');
-        setMessage(data.message || 'You are subscribed. Thank you for reading.');
+        setMessage(data.message || "You're subscribed. Thank you for being here.");
       } catch {
         setStatus('error');
-        setMessage('Network error. Please check your connection and try again.');
+        setMessage("Couldn't connect right now. Please check your internet and try again.");
       }
     });
   };
@@ -60,7 +60,7 @@ function ConfirmSubscriptionContent() {
       {status === 'idle' && (
         <div className="space-y-6">
           <p className="font-serif italic text-lg text-muted leading-relaxed">
-            Please press the button below to confirm that you wish to receive new writing by email.
+            One last step — tap the button below to confirm you’d like to receive new writing by email.
           </p>
 
           <div>
@@ -70,7 +70,7 @@ function ConfirmSubscriptionContent() {
               disabled={isPending || !token}
               className="px-8 py-4 bg-sage hover:bg-sage/80 border border-ink text-ink font-medium text-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {isPending ? 'Confirming…' : 'Confirm Subscription'}
+              {isPending ? 'Confirming...' : 'Confirm subscription'}
             </button>
           </div>
         </div>
@@ -80,11 +80,11 @@ function ConfirmSubscriptionContent() {
         <div className="p-6 bg-sage-soft border border-line text-ink text-left space-y-4">
           <p className="font-serif text-xl">{message}</p>
           <p className="text-sm text-muted">
-            You will now receive a quiet email whenever something new is published.
+            You’ll get a quiet note in your inbox whenever something new is published.
           </p>
           <div className="pt-2">
             <Link href="/" className="text-moss underline underline-offset-4 text-sm font-medium">
-              &larr; Return to Home
+              &larr; Back to home
             </Link>
           </div>
         </div>
@@ -95,7 +95,7 @@ function ConfirmSubscriptionContent() {
           <p className="font-serif text-xl text-alert">{message}</p>
           <div>
             <Link href="/" className="text-moss underline underline-offset-4 text-sm font-medium">
-              &larr; Enter your email on the Home page
+              &larr; Go back home and subscribe again
             </Link>
           </div>
         </div>
@@ -106,7 +106,7 @@ function ConfirmSubscriptionContent() {
           <p className="font-serif text-xl text-alert">{message}</p>
           <div>
             <Link href="/" className="text-moss underline underline-offset-4 text-sm font-medium">
-              &larr; Return to Home
+              &larr; Back to home
             </Link>
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function ConfirmSubscriptionPage() {
     <Suspense
       fallback={
         <div className="max-w-[560px] mx-auto py-12 sm:py-20 text-center">
-          <p className="font-serif italic text-muted">Loading confirmation details…</p>
+          <p className="font-serif italic text-muted">Loading confirmation details...</p>
         </div>
       }
     >
@@ -128,3 +128,5 @@ export default function ConfirmSubscriptionPage() {
     </Suspense>
   );
 }
+
+

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState, useTransition } from 'react';
 import { BookOpen } from 'lucide-react';
@@ -12,7 +12,7 @@ interface SubscribeFormProps {
 export function SubscribeForm({
   layout = 'panel',
   heading = 'New writing, by email.',
-  helper = 'Just your email address. One message when something new is published. Unsubscribe any time.',
+  helper = 'Leave your email and Iâ€™ll let you know when something new is here. No noise, and you can unsubscribe anytime.',
 }: SubscribeFormProps) {
   const [email, setEmail] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -24,7 +24,7 @@ export function SubscribeForm({
     e.preventDefault();
     if (!email || !email.includes('@')) {
       setStatus('error');
-      setMessage('That does not look like an email address.');
+      setMessage('That email address doesnâ€™t look quite right. Could you check it?');
       return;
     }
 
@@ -40,7 +40,7 @@ export function SubscribeForm({
 
         if (res.status === 429) {
           setStatus('error');
-          setMessage('Too many tries. Please wait a few minutes and try again.');
+          setMessage('That was a few too many tries. Please wait a moment, then try again.');
           return;
         }
 
@@ -48,19 +48,19 @@ export function SubscribeForm({
           setStatus('error');
           setMessage(
             data.detail ||
-              'Something went wrong on our side and your address was not saved. Please try again.'
+              "Something didn't go through, and your email wasn't saved. Please try again."
           );
           return;
         }
 
         setStatus('success');
         setMessage(
-          'Almost there. Check your inbox and press the confirmation link. If it is not there in a few minutes, look in spam.'
+          "Almost there. Check your inbox for a confirmation link. If you don't see it in a few minutes, have a look in spam."
         );
         setEmail('');
       } catch {
         setStatus('error');
-        setMessage('Network error. Please check your connection and try again.');
+        setMessage("Couldn't connect right now. Please check your internet and try again.");
       }
     });
   };
@@ -138,7 +138,7 @@ export function SubscribeForm({
                   disabled={isPending}
                   className="btn-tactile px-5 py-2.5 bg-ink hover:bg-ink/90 text-paper font-medium text-sm rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
                 >
-                  {isPending ? 'Sending…' : 'Subscribe'}
+                  {isPending ? 'Sending...' : 'Subscribe'}
                 </button>
               </form>
             )}
@@ -229,7 +229,7 @@ export function SubscribeForm({
             disabled={isPending}
             className="btn-tactile px-6 py-3 bg-ink hover:bg-ink/90 text-paper font-medium text-base rounded-lg cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed whitespace-nowrap"
           >
-            {isPending ? 'Sending…' : 'Subscribe'}
+            {isPending ? 'Sending...' : 'Subscribe'}
           </button>
         </form>
       )}
@@ -249,3 +249,4 @@ export function SubscribeForm({
     </div>
   );
 }
+

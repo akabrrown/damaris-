@@ -116,7 +116,7 @@ export function CommentsSection({
         </div>
       ) : (
         <p className="text-sm font-serif italic text-muted py-4 mb-8">
-          No comments yet. Leave the first thought below.
+          No reflections here yet. If this piece moved you, you’re welcome to share a thought.
         </p>
       )}
 

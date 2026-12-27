@@ -7,7 +7,7 @@ import { RevealOnScroll } from '@/components/motion-primitives';
 
 export const metadata: Metadata = {
   title: 'All Writings',
-  description: 'Every published poem, short story, reflection, and quote by Caroline Damaris Donkor.',
+  description: 'Browse all poems, short stories, reflections, and quotes by Caroline Damaris Donkor in one place.',
   alternates: { canonical: '/writings' },
 };
 

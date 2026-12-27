@@ -4,7 +4,7 @@ import { SectionIndex } from '@/components/section-index';
 
 export const metadata: Metadata = {
   title: 'Poetry',
-  description: 'Poems, verses, and lyrical lines.',
+  description: 'Poems by Caroline Damaris Donkor — verses on love, loss, faith, and the feelings we carry quietly.',
   alternates: { canonical: '/poetry' },
 };
 

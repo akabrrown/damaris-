@@ -4,7 +4,7 @@ import { SectionIndex } from '@/components/section-index';
 
 export const metadata: Metadata = {
   title: 'Quotes',
-  description: 'Lines and fragments to remember.',
+  description: 'Short quotes and lines by Caroline Damaris Donkor — little reminders to hold onto.',
   alternates: { canonical: '/quotes' },
 };
 

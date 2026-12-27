@@ -171,7 +171,7 @@ export default async function PoemDetailPage({ params }: PageProps) {
         <SubscribeForm
           layout="banner"
           heading="Keep Reading"
-          helper="Subscribe to get new writings, reflections and more."
+          helper="Leave your email and I'll let you know when something new is here."
         />
       </RevealOnScroll>
 

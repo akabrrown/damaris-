@@ -4,7 +4,7 @@ import { SectionIndex } from '@/components/section-index';
 
 export const metadata: Metadata = {
   title: 'Short Stories',
-  description: 'Short fiction and narratives.',
+  description: 'Short fiction by Caroline Damaris Donkor — stories about people, moments, and the things left unsaid.',
   alternates: { canonical: '/stories' },
 };
 

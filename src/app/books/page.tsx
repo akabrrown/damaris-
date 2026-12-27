@@ -7,7 +7,7 @@ import { RevealOnScroll } from '@/components/motion-primitives';
 
 export const metadata: Metadata = {
   title: 'Books',
-  description: 'Books published and in progress by Caroline Damaris Donkor.',
+  description: 'Books by Caroline Damaris Donkor — published works and projects in progress.',
   alternates: { canonical: '/books' },
 };
 
@@ -46,7 +46,7 @@ export default async function BooksPage() {
       ) : (
         <div className="py-16 text-center rounded-2xl border border-dashed border-line bg-paper-deep/30 my-8">
           <p className="font-serif italic text-xl text-muted">
-            No published books yet. Works are currently in progress.
+            No books here just yet. Something is in the works.
           </p>
         </div>
       )}

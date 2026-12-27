@@ -13,7 +13,7 @@ export default async function HomePage() {
       {/* Editorial Botanical Hero Banner (Website.pdf Page 1) */}
       <AllWritingsHero
         title="All Writings"
-        subtitle="Poems, stories, reflections and more..."
+        subtitle="Poems, stories, reflections, and quotes."
       />
 
       {/* Category Filter Tabs + Featured Piece + Latest Writings Grid */}

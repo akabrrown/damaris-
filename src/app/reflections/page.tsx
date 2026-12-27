@@ -4,7 +4,7 @@ import { SectionIndex } from '@/components/section-index';
 
 export const metadata: Metadata = {
   title: 'Reflections',
-  description: 'Essays, personal thoughts, and notes on reading and living.',
+  description: 'Personal essays and reflections by Caroline Damaris Donkor on life, faith, growth, and the everyday.',
   alternates: { canonical: '/reflections' },
 };
 
