@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().default(process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ozqllpgsshutwteyjfqw.supabase.co'),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).default(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1).default(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'dummy_anon_key_for_build'),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional().default(process.env.SUPABASE_SERVICE_ROLE_KEY || ''),
   RESEND_API_KEY: z.string().min(1).default('re_dummy_key'),
   RESEND_WEBHOOK_SECRET: z.string().min(1).optional().default('whsec_dummy'),

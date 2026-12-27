@@ -101,12 +101,27 @@ body {
 
 .prose-reading a {
   color: #4F5A33;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-color: rgba(79, 90, 51, 0.4);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: text-decoration-color 0.2s ease, text-underline-offset 0.2s ease, color 0.2s ease;
 }
 
 .prose-reading a:hover {
-  text-underline-offset: 5px;
+  color: #3E4A24;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.24em;
+}
+
+.prose-reading a:focus-visible {
+  outline: 2px solid #6C7B48;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 .prose-reading ul {
@@ -197,12 +212,27 @@ body {
 
 .poem-line a {
   color: #4F5A33;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-color: rgba(79, 90, 51, 0.4);
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: text-decoration-color 0.2s ease, text-underline-offset 0.2s ease, color 0.2s ease;
 }
 
 .poem-line a:hover {
-  text-underline-offset: 5px;
+  color: #3E4A24;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.24em;
+}
+
+.poem-line a:focus-visible {
+  outline: 2px solid #6C7B48;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 /* ============================================
