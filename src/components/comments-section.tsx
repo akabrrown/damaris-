@@ -25,6 +25,8 @@ export function CommentsSection({
   const [successMessage, setSuccessMessage] = useState('');
   const [isPending, startTransition] = useTransition();
 
+  if (!allowComments) return null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
@@ -114,14 +116,12 @@ export function CommentsSection({
         </div>
       ) : (
         <p className="text-sm font-serif italic text-muted py-4 mb-8">
-          {allowComments
-            ? 'No comments yet. Leave the first thought below.'
-            : 'Comments are closed for this piece.'}
+          No comments yet. Leave the first thought below.
         </p>
       )}
 
       {/* Comment submission form */}
-      {allowComments ? (
+      {allowComments && (
         <form
           onSubmit={handleSubmit}
           className="p-6 sm:p-7 rounded-2xl bg-[#F6F2E8] border border-line space-y-4 shadow-[0_2px_10px_-6px_rgba(35,39,32,0.08)]"
@@ -242,10 +242,6 @@ export function CommentsSection({
             </button>
           </div>
         </form>
-      ) : (
-        <div className="p-4 rounded-xl bg-paper-deep border border-line/60 text-xs text-muted uppercase tracking-wider text-center">
-          Comments are closed for this piece
-        </div>
       )}
     </section>
   );
