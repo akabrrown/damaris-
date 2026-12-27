@@ -1,9 +1,8 @@
 import { MetadataRoute } from 'next';
-import { getEnv } from '@/lib/env';
+import { getSiteUrl } from '@/lib/site-config';
 
 export default function robots(): MetadataRoute.Robots {
-  const env = getEnv();
-  const siteUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
 
   return {
     rules: [

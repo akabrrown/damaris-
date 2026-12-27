@@ -60,12 +60,34 @@ export default async function AdminDashboardPage() {
   const uniqueVisitors7Days = new Set(weekRows.map((r) => r.visitor_hash)).size;
 
   const pageCounts = new Map<string, number>();
+  const categoryCounts = new Map<string, number>();
+
+  const categorizePath = (p: string): string => {
+    if (p === '/') return 'Home';
+    if (p === '/poetry' || p.startsWith('/poetry/')) return 'Poetry';
+    if (p === '/stories' || p.startsWith('/stories/')) return 'Stories';
+    if (p === '/reflections' || p.startsWith('/reflections/')) return 'Reflections';
+    if (p === '/quotes' || p.startsWith('/quotes/')) return 'Quotes';
+    if (p === '/books' || p.startsWith('/books/')) return 'Books';
+    if (p === '/writings') return 'All Writings';
+    if (p === '/about') return 'About';
+    return 'Other';
+  };
+
   for (const row of weekRows) {
     pageCounts.set(row.path, (pageCounts.get(row.path) || 0) + 1);
+    const cat = categorizePath(row.path);
+    categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
   }
   const topPages = Array.from(pageCounts.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5);
+  const topCategories = Array.from(categoryCounts.entries())
+    .sort((a, b) => b[1] - a[1]);
+  const contentCategories = topCategories.filter(([cat]) =>
+    ['Poetry', 'Stories', 'Reflections', 'Quotes', 'Books'].includes(cat)
+  );
+  const mostVisitedCategory = contentCategories[0] || topCategories[0] || null;
 
   return (
     <div className="space-y-10">
@@ -134,7 +156,7 @@ export default async function AdminDashboardPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
           <div className="p-5 rounded-xl border border-line bg-paper">
             <span className="text-xs text-muted uppercase tracking-wider block">Total Views</span>
             <span className="font-serif text-3xl sm:text-4xl text-ink font-normal mt-2 block">
@@ -166,26 +188,72 @@ export default async function AdminDashboardPage() {
             </span>
             <span className="text-xs text-moss mt-1 block">Last 7 days</span>
           </div>
+
+          <div className="col-span-2 sm:col-span-1 p-5 rounded-xl border border-moss/40 bg-sage-soft/50">
+            <span className="text-xs text-muted uppercase tracking-wider block">Top Category</span>
+            <span className="font-serif text-2xl sm:text-3xl text-ink font-normal mt-2 block truncate">
+              {mostVisitedCategory ? mostVisitedCategory[0] : '—'}
+            </span>
+            <span className="text-xs text-moss mt-1 block">
+              {mostVisitedCategory
+                ? `${mostVisitedCategory[1].toLocaleString()} view${mostVisitedCategory[1] === 1 ? '' : 's'} (7d)`
+                : 'No visits yet'}
+            </span>
+          </div>
         </div>
 
-        {topPages.length > 0 && (
-          <div className="mt-4 rounded-xl border border-line bg-paper overflow-hidden">
-            <div className="px-4 py-2.5 bg-paper-deep border-b border-line text-[11px] uppercase tracking-wider text-muted font-semibold flex justify-between">
-              <span>Top Pages (7d)</span>
-              <span>Views</span>
-            </div>
-            <ul className="divide-y divide-line/60 list-none m-0 p-0">
-              {topPages.map(([pagePath, count]) => (
-                <li key={pagePath} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                  <Link href={pagePath} target="_blank" className="font-mono text-xs text-moss hover:text-ink truncate">
-                    {pagePath}
-                  </Link>
-                  <span className="font-sans text-xs font-semibold text-ink tabular-nums">
-                    {count.toLocaleString()}
-                  </span>
-                </li>
-              ))}
-            </ul>
+        {(topPages.length > 0 || topCategories.length > 0) && (
+          <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {topPages.length > 0 && (
+              <div className="rounded-xl border border-line bg-paper overflow-hidden">
+                <div className="px-4 py-2.5 bg-paper-deep border-b border-line text-[11px] uppercase tracking-wider text-muted font-semibold flex justify-between">
+                  <span>Top Pages (7d)</span>
+                  <span>Views</span>
+                </div>
+                <ul className="divide-y divide-line/60 list-none m-0 p-0">
+                  {topPages.map(([pagePath, count]) => (
+                    <li key={pagePath} className="px-4 py-2.5 flex items-center justify-between text-sm">
+                      <Link href={pagePath} target="_blank" className="font-mono text-xs text-moss hover:text-ink truncate">
+                        {pagePath}
+                      </Link>
+                      <span className="font-sans text-xs font-semibold text-ink tabular-nums">
+                        {count.toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {topCategories.length > 0 && (
+              <div className="rounded-xl border border-line bg-paper overflow-hidden">
+                <div className="px-4 py-2.5 bg-paper-deep border-b border-line text-[11px] uppercase tracking-wider text-muted font-semibold flex justify-between">
+                  <span>Most Visited Categories (7d)</span>
+                  <span>Views</span>
+                </div>
+                <ul className="divide-y divide-line/60 list-none m-0 p-0">
+                  {topCategories.map(([cat, count]) => {
+                    const pct = viewsLast7Days > 0 ? Math.round((count / viewsLast7Days) * 100) : 0;
+                    return (
+                      <li key={cat} className="px-4 py-2.5 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-ink">{cat}</span>
+                          <span className="text-muted tabular-nums">
+                            {count.toLocaleString()} ({pct}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-paper-deep overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-moss/80"
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </section>

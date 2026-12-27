@@ -1,12 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Newsreader, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 import { PublicHeader } from '@/components/public-header';
 import { PublicFooter } from '@/components/public-footer';
 import { PageViewBeacon } from '@/components/page-view-beacon';
+import { SplashScreen } from '@/components/splash-screen';
+import { PwaRegister } from '@/components/pwa-register';
 import { JsonLd } from '@/components/json-ld';
 import { getSiteSettings } from '@/lib/queries';
-import { resolveAuthorName } from '@/lib/site-config';
+import { getSiteUrl, resolveAbsoluteUrl, resolveAuthorName } from '@/lib/site-config';
 
 const newsreader = Newsreader({
   subsets: ['latin'],
@@ -21,11 +23,20 @@ const hankenGrotesk = Hanken_Grotesk({
   variable: '--font-hanken',
 });
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const SITE_URL = getSiteUrl();
+const DEFAULT_OG_IMAGE = resolveAbsoluteUrl('/images/og-default.png');
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+
+export const viewport: Viewport = {
+  themeColor: '#FAF8F2',
+  width: 'device-width',
+  initialScale: 1,
+  colorScheme: 'light',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  manifest: '/manifest.webmanifest',
   title: {
     template: '%s | Caroline Damaris Donkor',
     default: 'Caroline Damaris Donkor — I give the unsaid a language of its own',
@@ -44,10 +55,16 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'Caroline Damaris Donkor', url: `${SITE_URL}/about` }],
   creator: 'Caroline Damaris Donkor',
+  applicationName: 'Caroline Damaris Donkor',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Caroline',
+  },
   alternates: {
-    canonical: '/',
+    canonical: SITE_URL,
     types: {
-      'application/rss+xml': [{ url: '/feed.xml', title: 'Caroline Damaris Donkor — RSS Feed' }],
+      'application/rss+xml': [{ url: `${SITE_URL}/feed.xml`, title: 'Caroline Damaris Donkor — RSS Feed' }],
     },
   },
   openGraph: {
@@ -60,10 +77,12 @@ export const metadata: Metadata = {
       'Poetry, short stories, reflections, quotes, and books by Ghanaian writer Caroline Damaris Donkor.',
     images: [
       {
-        url: '/api/og?title=All%20Writings',
+        url: DEFAULT_OG_IMAGE,
+        secureUrl: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: 'Caroline Damaris Donkor — All Writings',
+        type: 'image/png',
+        alt: 'Caroline Damaris Donkor — I give the unsaid a language of its own',
       },
     ],
   },
@@ -73,7 +92,7 @@ export const metadata: Metadata = {
     description:
       'Poetry, short stories, reflections, quotes, and books by Ghanaian writer Caroline Damaris Donkor.',
     creator: '@carolinedonkor',
-    images: ['/api/og?title=All%20Writings'],
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,
@@ -87,9 +106,12 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: '/images/logo-monogram.png',
-    shortcut: '/images/logo-monogram.png',
-    apple: '/images/logo-monogram.png',
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    shortcut: '/icons/icon-192.png',
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
@@ -142,6 +164,8 @@ export default async function RootLayout({
       </head>
       <body className="bg-paper text-ink min-h-screen flex flex-col font-sans selection:bg-sage-soft selection:text-ink">
         <JsonLd data={structuredData} />
+        <SplashScreen />
+        <PwaRegister />
         <PageViewBeacon />
         <a
           href="#main-content"

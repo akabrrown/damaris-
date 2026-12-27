@@ -1,13 +1,12 @@
 import { MetadataRoute } from 'next';
 import { createPublicClient } from '@/lib/supabase/server';
-import { getEnv } from '@/lib/env';
+import { getSiteUrl } from '@/lib/site-config';
 import { getPiecePath } from '@/lib/routing';
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const env = getEnv();
-  const baseUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const baseUrl = getSiteUrl();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },

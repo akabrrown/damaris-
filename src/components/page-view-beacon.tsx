@@ -3,16 +3,32 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
+declare global {
+  interface Window {
+    __siteNavDepth?: number;
+  }
+}
+
 /**
  * Silent, cookieless page-view beacon for public routes.
- * Sends only the pathname — never sets cookies or stores personal data.
+ * Also tracks in-tab same-origin navigation depth for <BackButton />.
  */
 export function PageViewBeacon() {
   const pathname = usePathname();
   const lastSentRef = useRef<string | null>(null);
+  const mountedRef = useRef(false);
 
   useEffect(() => {
     if (!pathname) return;
+
+    // Increment internal navigation depth on client-side route transitions after initial load
+    if (mountedRef.current) {
+      window.__siteNavDepth = (window.__siteNavDepth ?? 0) + 1;
+    } else {
+      mountedRef.current = true;
+      window.__siteNavDepth = window.__siteNavDepth ?? 0;
+    }
+
     if (
       pathname.startsWith('/admin') ||
       pathname.startsWith('/auth') ||

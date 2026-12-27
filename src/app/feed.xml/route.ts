@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/server';
-import { getEnv } from '@/lib/env';
 import { getPiecePath } from '@/lib/routing';
-import { resolveAuthorName } from '@/lib/site-config';
+import { getSiteUrl, resolveAuthorName } from '@/lib/site-config';
 
 export const revalidate = 300; // 5 minutes cache
 
@@ -12,8 +11,7 @@ function escapeCdata(value: string): string {
 
 export async function GET() {
   const supabase = createPublicClient();
-  const env = getEnv();
-  const siteUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
+  const siteUrl = getSiteUrl();
 
   const [{ data: posts }, { data: settings }] = await Promise.all([
     supabase

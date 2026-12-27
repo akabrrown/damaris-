@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
 import { PostKind } from '@/lib/schemas';
+import { BackButton } from '@/components/back-button';
 import { getPostsByKind } from '@/lib/queries';
 import { getSectionPath } from '@/lib/routing';
 import { EntryRow } from './entry-row';
@@ -20,18 +20,9 @@ export async function SectionIndex({ kind, title, description, cursor }: Section
 
   return (
     <div className="max-w-[760px] mx-auto py-2 sm:py-6">
-      {/* Back Link (Website.pdf Page 4) */}
+      {/* Back Link */}
       <div className="mb-6">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back</span>
-        </Link>
+        <BackButton fallbackHref="/" label="Back" />
       </div>
 
       {/* Section Header */}

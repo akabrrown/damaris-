@@ -1,9 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
 import { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
 import { getPublishedBooks } from '@/lib/queries';
 import { BookCard } from '@/components/book-card';
+import { BackButton } from '@/components/back-button';
 import { RevealOnScroll } from '@/components/motion-primitives';
 
 export const metadata: Metadata = {
@@ -20,16 +19,7 @@ export default async function BooksPage() {
   return (
     <div className="py-2 sm:py-6">
       <div className="mb-6">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back</span>
-        </Link>
+        <BackButton fallbackHref="/" label="Back" />
       </div>
 
       {/* Header */}

@@ -1,15 +1,15 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
 import { getBookBySlug } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
+import { BackButton } from '@/components/back-button';
 import { ShareButton } from '@/components/share-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { RevealOnScroll } from '@/components/motion-primitives';
 import { JsonLd } from '@/components/json-ld';
+import { resolveAbsoluteUrl } from '@/lib/site-config';
 
 export const revalidate = 60;
 
@@ -23,19 +23,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!book) return { title: 'Book Not Found' };
 
   const description = book.subtitle || book.synopsis_md.slice(0, 155);
-  const ogImage =
-    book.cover_path || `/api/og?title=${encodeURIComponent(book.title)}&kind=book`;
+  const canonicalUrl = resolveAbsoluteUrl(`/books/${book.slug}`);
+  const ogImage = resolveAbsoluteUrl(book.cover_path || '/images/og-default.png');
 
   return {
     title: book.title,
     description,
-    alternates: { canonical: `/books/${book.slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: 'book',
       title: book.title,
       description,
-      url: `/books/${book.slug}`,
-      images: [{ url: ogImage, alt: book.cover_alt || `Book cover for ${book.title}` }],
+      url: canonicalUrl,
+      siteName: 'Caroline Damaris Donkor',
+      images: [
+        {
+          url: ogImage,
+          secureUrl: ogImage,
+          width: 1200,
+          height: 630,
+          alt: book.cover_alt || `Book cover for ${book.title}`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -77,18 +86,9 @@ export default async function BookDetailPage({ params }: PageProps) {
         }}
       />
 
-      {/* Top Bar: Back + Share */}
+      {/* Top Bar: Smart Back + Share */}
       <div className="flex items-center justify-between gap-4 mb-8">
-        <Link
-          href="/books"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back to books</span>
-        </Link>
+        <BackButton fallbackHref="/books" label="Back" />
         <ShareButton title={book.title} excerpt={book.subtitle || undefined} />
       </div>
 

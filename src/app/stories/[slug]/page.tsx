@@ -1,17 +1,18 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { ArrowLeft, Calendar } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getPostComments } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
 import { calculateReadingTime } from '@/lib/reading-time';
+import { BackButton } from '@/components/back-button';
 import { PrevNextNav } from '@/components/prev-next-nav';
 import { ShareButton } from '@/components/share-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
 import { RevealOnScroll } from '@/components/motion-primitives';
 import { JsonLd } from '@/components/json-ld';
+import { resolveAbsoluteUrl } from '@/lib/site-config';
 
 export const revalidate = 60;
 
@@ -26,22 +27,31 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = post.title || 'Short Story';
   const description = post.excerpt || post.body_md.slice(0, 155);
-  const ogImage =
-    post.featured_image_path || `/api/og?title=${encodeURIComponent(title)}&kind=story`;
+  const canonicalUrl = resolveAbsoluteUrl(`/stories/${post.slug}`);
+  const ogImage = resolveAbsoluteUrl(post.featured_image_path || '/images/og-default.png');
 
   return {
     title,
     description,
-    alternates: { canonical: `/stories/${post.slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: 'article',
       title,
       description,
-      url: `/stories/${post.slug}`,
+      url: canonicalUrl,
+      siteName: 'Caroline Damaris Donkor',
       publishedTime: post.published_at || undefined,
       modifiedTime: post.updated_at,
       authors: ['Caroline Damaris Donkor'],
-      images: [{ url: ogImage, alt: post.featured_image_alt || title }],
+      images: [
+        {
+          url: ogImage,
+          secureUrl: ogImage,
+          width: 1200,
+          height: 630,
+          alt: post.featured_image_alt || title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -92,18 +102,9 @@ export default async function StoryDetailPage({ params }: PageProps) {
           ...(post.featured_image_path ? { image: post.featured_image_path } : {}),
         }}
       />
-      {/* Top Bar: Back to home + Share */}
+      {/* Top Bar: Smart Back + Share */}
       <div className="flex items-center justify-between gap-4 mb-6">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back to home</span>
-        </Link>
+        <BackButton fallbackHref="/" label="Back" />
         <ShareButton title={post.title || 'Short Story'} excerpt={post.excerpt || undefined} />
       </div>
 

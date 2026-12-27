@@ -1,9 +1,8 @@
 import React from 'react';
-import Link from 'next/link';
 import { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
 import { getSiteSettings } from '@/lib/queries';
 import { sanitizeMarkdown } from '@/lib/content-renderer';
+import { BackButton } from '@/components/back-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { RevealOnScroll } from '@/components/motion-primitives';
 import { resolveAuthorName } from '@/lib/site-config';
@@ -39,18 +38,9 @@ export default async function AboutPage() {
 
   return (
     <article className="max-w-[900px] mx-auto py-2 sm:py-6">
-      {/* Back Link (Website.pdf Page 3) */}
+      {/* Back Link */}
       <div className="mb-8">
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back</span>
-        </Link>
+        <BackButton fallbackHref="/" label="Back" />
       </div>
 
       <RevealOnScroll>

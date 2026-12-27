@@ -1,14 +1,14 @@
 import React from 'react';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { ArrowLeft } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getSiteSettings, getPostComments } from '@/lib/queries';
+import { BackButton } from '@/components/back-button';
 import { PrevNextNav } from '@/components/prev-next-nav';
 import { ShareButton } from '@/components/share-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
 import { RevealOnScroll } from '@/components/motion-primitives';
+import { resolveAbsoluteUrl } from '@/lib/site-config';
 
 export const revalidate = 60;
 
@@ -24,20 +24,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const customTitle = post.title?.trim();
   const title = customTitle || `Quote: "${post.body_md.slice(0, 50)}${post.body_md.length > 50 ? '…' : ''}"`;
   const description = post.body_md.slice(0, 160);
-  const ogImage = `/api/og?title=${encodeURIComponent(customTitle || post.body_md.slice(0, 75))}&kind=quote`;
+  const canonicalUrl = resolveAbsoluteUrl(`/quotes/${post.slug}`);
+  const ogImage = resolveAbsoluteUrl(post.featured_image_path || '/images/og-default.png');
 
   return {
     title,
     description,
-    alternates: { canonical: `/quotes/${post.slug}` },
+    alternates: { canonical: canonicalUrl },
     openGraph: {
       type: 'article',
       title,
       description,
-      url: `/quotes/${post.slug}`,
+      url: canonicalUrl,
+      siteName: 'Caroline Damaris Donkor',
       publishedTime: post.published_at || undefined,
       modifiedTime: post.updated_at,
-      images: [{ url: ogImage, alt: title }],
+      images: [
+        {
+          url: ogImage,
+          secureUrl: ogImage,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -82,18 +92,9 @@ export default async function QuoteDetailPage({ params }: PageProps) {
 
   return (
     <article className="max-w-[700px] mx-auto py-2 sm:py-6">
-      {/* Top Bar: Back + Share */}
+      {/* Top Bar: Smart Back + Share */}
       <div className="flex items-center justify-between gap-4 mb-10">
-        <Link
-          href="/quotes"
-          className="group inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors py-1"
-        >
-          <ArrowLeft
-            className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1"
-            aria-hidden="true"
-          />
-          <span>Back</span>
-        </Link>
+        <BackButton fallbackHref="/quotes" label="Back" />
         <ShareButton title={`Quote: "${post.body_md.slice(0, 60)}"`} excerpt={post.body_md} />
       </div>
 

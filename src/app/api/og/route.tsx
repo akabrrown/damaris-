@@ -5,14 +5,13 @@ export const runtime = 'edge';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const title = searchParams.get('title') || 'Carolinedamaris';
+  const title = searchParams.get('title') || 'Caroline Damaris Donkor';
   const author = searchParams.get('author') || 'Caroline Damaris Donkor';
   const kind = searchParams.get('kind') || '';
 
-  // Clean and cap title
-  const displayTitle = title.length > 80 ? `${title.slice(0, 80)}…` : title;
+  const displayTitle = title.length > 82 ? `${title.slice(0, 82)}…` : title;
 
-  return new ImageResponse(
+  const response = new ImageResponse(
     (
       <div
         style={{
@@ -22,48 +21,46 @@ export async function GET(req: NextRequest) {
           flexDirection: 'column',
           alignItems: 'flex-start',
           justifyContent: 'space-between',
-          backgroundColor: '#BEC5A4', // Sage background
+          backgroundColor: '#FAF8F2',
+          border: '3px solid #BEC5A4',
           padding: '64px 72px',
-          fontFamily: 'serif',
+          fontFamily: 'Georgia, serif',
         }}
       >
-        {/* Top Header Label */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            fontSize: '22px',
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-            color: '#232720', // Ink
-            fontWeight: 500,
-          }}
-        >
-          {kind ? `${kind} · ${author}` : author}
-        </div>
-
-        {/* Piece Title */}
-        <div
-          style={{
-            display: 'flex',
-            fontSize: '56px',
-            lineHeight: 1.2,
-            color: '#232720',
-            fontWeight: 400,
-            maxWidth: '920px',
-          }}
-        >
-          {displayTitle}
-        </div>
-
-        {/* Bottom Wordmark */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             fontSize: '20px',
+            textTransform: 'uppercase',
+            letterSpacing: '0.14em',
+            color: '#4F5A33',
+            fontWeight: 600,
+          }}
+        >
+          {kind ? `${kind} · ${author}` : author}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            fontSize: '56px',
+            lineHeight: 1.18,
             color: '#232720',
-            opacity: 0.8,
+            fontWeight: 400,
+            maxWidth: '940px',
+          }}
+        >
+          {displayTitle}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            fontSize: '22px',
+            fontStyle: 'italic',
+            color: '#5B6154',
           }}
         >
           I give the unsaid a language of its own.
@@ -75,4 +72,11 @@ export async function GET(req: NextRequest) {
       height: 630,
     }
   );
+
+  // Aggressive CDN caching so WhatsApp/X/LinkedIn crawlers get instant responses under any network
+  response.headers.set(
+    'Cache-Control',
+    'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000'
+  );
+  return response;
 }
