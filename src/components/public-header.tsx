@@ -72,13 +72,14 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
   const displayName = resolveAuthorName(authorName);
 
   return (
-    <header
-      className={`w-full border-b sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
-          ? 'border-line/60 bg-paper/65 backdrop-blur-md backdrop-saturate-150 shadow-[0_4px_24px_-12px_rgba(35,39,32,0.16)]'
-          : 'border-transparent bg-transparent'
-      }`}
-    >
+    <>
+      <header
+        className={`w-full border-b sticky top-0 z-40 transition-all duration-300 ${
+          scrolled
+            ? 'border-line/60 bg-paper/65 backdrop-blur-md backdrop-saturate-150 shadow-[0_4px_24px_-12px_rgba(35,39,32,0.16)]'
+            : 'border-transparent bg-transparent'
+        }`}
+      >
       <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 py-3 sm:py-4 flex items-center justify-between gap-4">
         {/* Monogram Logo */}
         <Link
@@ -138,9 +139,13 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
         </button>
       </div>
 
-      {/* Editorial Slide-In Side Drawer (Mobile) */}
+        {/* Hairline Reading Scroll Progress Indicator */}
+        <ScrollProgressBar />
+      </header>
+
+      {/* Editorial Slide-In Side Drawer (rendered outside <header> so backdrop-blur never traps position: fixed) */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex justify-end">
+        <div className="md:hidden fixed inset-0 z-[60] flex justify-end">
           {/* Soft warm scrim backdrop */}
           <div
             aria-hidden="true"
@@ -294,9 +299,6 @@ export function PublicHeader({ authorName }: PublicHeaderProps) {
           </aside>
         </div>
       )}
-
-      {/* Hairline Reading Scroll Progress Indicator */}
-      <ScrollProgressBar />
-    </header>
+    </>
   );
 }
