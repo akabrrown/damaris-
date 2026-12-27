@@ -199,82 +199,149 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
           </div>
         ) : (
           <>
-            {/* Featured Piece Card (Website.pdf Page 1) */}
+            {/* Featured Piece Card — wears its own category container */}
             {leadPiece && (
               <RevealOnScroll>
-                <article className="editorial-card rounded-2xl border border-line bg-[#F6F2E8] p-5 sm:p-8 md:p-10 shadow-[0_2px_12px_-6px_rgba(35,39,32,0.08)] group">
-                  <Link
-                    href={getPiecePath(leadPiece.kind, leadPiece.slug)}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-xl"
-                  >
-                    {/* Left Copy Column */}
-                    <div className="md:col-span-6 space-y-4">
-                      <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] sm:text-[11px] font-sans font-semibold tracking-widest uppercase">
-                        Featured {KIND_METADATA[leadPiece.kind].singular}
+                {leadPiece.kind === 'quote' ? (
+                  <article className="relative my-4 group">
+                    <Link
+                      href={getPiecePath(leadPiece.kind, leadPiece.slug)}
+                      className="relative block rounded-[28px] border-[2.5px] border-[#9B8E78] bg-paper px-6 sm:px-12 py-12 sm:py-16 text-center transition-all duration-300 hover:border-moss hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-14px_rgba(35,39,32,0.18)] focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-7 left-7 sm:left-10 bg-paper px-3 font-serif text-7xl sm:text-8xl leading-none text-[#9B8E78] group-hover:text-moss transition-colors select-none"
+                      >
+                        &ldquo;
                       </span>
 
-                      {(leadPiece.kind !== 'quote' || leadPiece.title?.trim()) && (
-                        <h3 className="font-serif text-3xl sm:text-4xl text-ink font-normal leading-[1.14] tracking-tight group-hover:text-moss transition-colors duration-200">
-                          {leadPiece.title || 'Untitled'}
+                      <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] font-sans font-semibold tracking-widest uppercase mb-5">
+                        Featured quote
+                      </span>
+
+                      {leadPiece.title?.trim() && (
+                        <h3 className="font-serif text-2xl sm:text-3xl font-medium text-ink mb-4">
+                          {leadPiece.title}
                         </h3>
                       )}
 
-                      {leadPiece.kind === 'quote' ? (
-                        <blockquote className="font-serif italic text-lg sm:text-xl text-ink/85 leading-relaxed">
-                          &ldquo;{leadPiece.body_md}&rdquo;
-                        </blockquote>
-                      ) : (
-                        <p className="font-serif italic text-lg sm:text-xl text-ink/85 leading-relaxed line-clamp-3">
-                          &ldquo;{leadPiece.excerpt || leadPiece.body_md.slice(0, 180)}&hellip;&rdquo;
-                        </p>
-                      )}
+                      <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed max-w-[38ch] mx-auto">
+                        {leadPiece.body_md}
+                      </blockquote>
 
-                      <div className="flex items-center gap-2 text-xs text-muted uppercase tracking-wider font-medium pt-1">
-                        <Calendar className="w-3.5 h-3.5 text-muted/80" aria-hidden="true" />
-                        <time dateTime={leadPiece.published_at || ''}>
-                          {formatDate(leadPiece.published_at)}
-                        </time>
-                        {(leadPiece.kind === 'story' || leadPiece.kind === 'reflection') && (
-                          <>
-                            <span aria-hidden="true">&middot;</span>
-                            <span>{calculateReadingTime(leadPiece.body_md)} min read</span>
-                          </>
-                        )}
+                      <div className="mt-6 text-base font-serif text-ink/85">
+                        &ndash; {leadPiece.attribution || 'Caroline Damaris Donkor'}
                       </div>
 
-                      <div className="pt-2 border-t border-line/60">
-                        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7A5238] group-hover:text-ink transition-colors">
-                          Read the {KIND_METADATA[leadPiece.kind].singular}
-                          <ArrowRight
-                            className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                            aria-hidden="true"
-                          />
+                      <div className="mt-5 pt-4 border-t border-line/60 flex items-center justify-center gap-4 text-xs text-muted uppercase tracking-wider">
+                        <time dateTime={leadPiece.published_at || ''}>{formatDate(leadPiece.published_at)}</time>
+                        <span className="inline-flex items-center gap-1 text-[#7A5238] group-hover:text-ink font-medium">
+                          Read
+                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
                         </span>
                       </div>
-                    </div>
 
-                    {/* Right Artwork Column */}
-                    <div className="md:col-span-6">
-                      <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-line/70 bg-paper-deep flex items-center justify-center">
-                        {leadPiece.featured_image_path ? (
-                          /* eslint-disable-next-line @next/next/no-img-element */
-                          <img
-                            src={leadPiece.featured_image_path}
-                            alt={leadPiece.featured_image_alt || leadPiece.title || 'Featured piece artwork'}
-                            loading="eager"
-                            decoding="async"
-                            fetchPriority="high"
-                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-[#EFEBE0] flex items-center justify-center p-8">
-                            <BotanicalSprig className="w-28 h-28 sm:w-32 sm:h-32 text-ink/55 transition-transform duration-700 ease-out group-hover:scale-105 group-hover:-rotate-3" />
-                          </div>
-                        )}
+                      <span
+                        aria-hidden="true"
+                        className="absolute -bottom-9 right-7 sm:right-10 bg-paper px-3 font-serif text-7xl sm:text-8xl leading-none text-[#9B8E78] group-hover:text-moss transition-colors select-none"
+                      >
+                        &rdquo;
+                      </span>
+                    </Link>
+                  </article>
+                ) : (
+                  <article
+                    className={`editorial-card rounded-2xl border p-5 sm:p-8 md:p-10 shadow-[0_2px_12px_-6px_rgba(35,39,32,0.08)] group ${
+                      leadPiece.kind === 'poem'
+                        ? 'border-line border-l-[4px] border-l-sage bg-[#F6F2E8]'
+                        : leadPiece.kind === 'reflection'
+                        ? 'border-moss/25 border-t-[3.5px] border-t-moss/70 bg-sage-soft/50'
+                        : 'border-ink/15 bg-paper shadow-[0_4px_18px_-10px_rgba(35,39,32,0.16)]'
+                    }`}
+                  >
+                    <Link
+                      href={getPiecePath(leadPiece.kind, leadPiece.slug)}
+                      className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-4 rounded-xl"
+                    >
+                      {/* Left Copy Column */}
+                      <div className="md:col-span-6 space-y-4">
+                        <span
+                          className={`inline-block px-3 py-1 text-[10px] sm:text-[11px] font-sans font-semibold tracking-widest uppercase ${
+                            leadPiece.kind === 'poem'
+                              ? 'rounded-full bg-paper border border-sage text-moss'
+                              : leadPiece.kind === 'reflection'
+                              ? 'rounded-full bg-moss text-paper'
+                              : 'rounded-sm bg-ink text-paper'
+                          }`}
+                        >
+                          Featured {KIND_METADATA[leadPiece.kind].singular}
+                        </span>
+
+                        <h3 className="font-serif text-3xl sm:text-4xl text-ink font-normal leading-[1.14] tracking-tight group-hover:text-moss transition-colors duration-200">
+                          {leadPiece.title || 'Untitled'}
+                        </h3>
+
+                        <p
+                          className={`text-lg sm:text-xl leading-relaxed line-clamp-3 ${
+                            leadPiece.kind === 'poem'
+                              ? 'font-serif italic text-ink/85 pl-4 border-l border-sage/80 whitespace-pre-line'
+                              : leadPiece.kind === 'reflection'
+                              ? 'font-serif italic text-ink/85'
+                              : 'font-sans text-base sm:text-lg text-ink/80'
+                          }`}
+                        >
+                          {leadPiece.kind === 'poem'
+                            ? leadPiece.excerpt || leadPiece.body_md.slice(0, 180)
+                            : `“${leadPiece.excerpt || leadPiece.body_md.slice(0, 180)}…”`}
+                        </p>
+
+                        <div className="flex items-center gap-2 text-xs text-muted uppercase tracking-wider font-medium pt-1">
+                          <Calendar className="w-3.5 h-3.5 text-muted/80" aria-hidden="true" />
+                          <time dateTime={leadPiece.published_at || ''}>
+                            {formatDate(leadPiece.published_at)}
+                          </time>
+                          {(leadPiece.kind === 'story' || leadPiece.kind === 'reflection') && (
+                            <>
+                              <span aria-hidden="true">&middot;</span>
+                              <span>{calculateReadingTime(leadPiece.body_md)} min read</span>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="pt-2 border-t border-line/60">
+                          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[#7A5238] group-hover:text-ink transition-colors">
+                            Read the {KIND_METADATA[leadPiece.kind].singular}
+                            <ArrowRight
+                              className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                              aria-hidden="true"
+                            />
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  </Link>
-                </article>
+
+                      {/* Right Artwork Column */}
+                      <div className="md:col-span-6">
+                        <div className="w-full aspect-[16/10] rounded-xl overflow-hidden border border-line/70 bg-paper-deep flex items-center justify-center">
+                          {leadPiece.featured_image_path ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={leadPiece.featured_image_path}
+                              alt={leadPiece.featured_image_alt || leadPiece.title || 'Featured piece artwork'}
+                              loading="eager"
+                              decoding="async"
+                              fetchPriority="high"
+                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-[#EFEBE0] flex items-center justify-center p-8">
+                              <BotanicalSprig className="w-28 h-28 sm:w-32 sm:h-32 text-ink/55 transition-transform duration-700 ease-out group-hover:scale-105 group-hover:-rotate-3" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </Link>
+                  </article>
+                )}
               </RevealOnScroll>
             )}
 
@@ -282,9 +349,13 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
             {gridPieces.length > 0 && (
               <div className="space-y-5">
                 <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-serif text-2xl sm:text-3xl text-ink font-normal tracking-tight">
-                    Latest Writings
-                  </h3>
+                  {activeFilter === 'all' ? (
+                    <h3 className="font-serif text-2xl sm:text-3xl text-ink font-normal tracking-tight">
+                      Latest Writings
+                    </h3>
+                  ) : (
+                    <span />
+                  )}
                   <Link
                     href={viewAllHref}
                     className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-[#7A5238] hover:text-ink transition-colors"
@@ -307,89 +378,145 @@ export function RecentWritingShowcase({ posts }: RecentWritingShowcaseProps) {
 
                     return (
                       <RevealOnScroll key={piece.id} delay={Math.min(idx * 65, 320)}>
-                        <article className="editorial-card h-full rounded-2xl border border-line bg-[#F6F2E8] overflow-hidden flex flex-col group shadow-[0_2px_10px_-6px_rgba(35,39,32,0.08)]">
-                          <Link
-                            href={href}
-                            className="flex flex-col h-full focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-[-2px] rounded-2xl"
-                          >
-                            {/* Top Thumbnail / Botanical Fallback */}
-                            <div className="p-2.5 pb-0">
-                              <div className="aspect-[4/3] w-full rounded-xl overflow-hidden border border-line/60 bg-[#EFEBE0] flex items-center justify-center">
-                                {piece.featured_image_path ? (
-                                  /* eslint-disable-next-line @next/next/no-img-element */
-                                  <img
-                                    src={piece.featured_image_path}
-                                    alt={piece.featured_image_alt || piece.title || 'Artwork preview'}
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                                  />
-                                ) : (
-                                  <BotanicalSprig className="w-20 h-20 text-ink/55 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2" />
+                        {piece.kind === 'quote' ? (
+                          <article className="relative h-full group pt-2 pb-2">
+                            <Link
+                              href={href}
+                              className="relative flex flex-col justify-between h-full rounded-[24px] border-[2px] border-[#9B8E78] bg-paper px-6 py-9 text-center transition-all duration-300 hover:border-moss hover:-translate-y-0.5 hover:shadow-[0_10px_26px_-14px_rgba(35,39,32,0.18)] focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-2"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="absolute -top-5 left-5 bg-paper px-2 font-serif text-5xl leading-none text-[#9B8E78] group-hover:text-moss transition-colors select-none"
+                              >
+                                &ldquo;
+                              </span>
+
+                              <div className="flex-1 flex flex-col justify-center">
+                                {piece.title?.trim() && (
+                                  <h4 className="font-serif text-lg font-medium text-ink mb-2">
+                                    {piece.title}
+                                  </h4>
                                 )}
+                                <blockquote className="font-serif text-lg text-ink leading-relaxed line-clamp-5">
+                                  {piece.body_md}
+                                </blockquote>
+                                <span className="mt-4 text-sm font-serif text-ink/80">
+                                  &ndash; {piece.attribution || 'Caroline Damaris Donkor'}
+                                </span>
                               </div>
-                            </div>
 
-                            {/* Body */}
-                            <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-                              <div>
-                                {/* Pill + Date */}
-                                <div className="flex items-center justify-between gap-2 mb-3">
-                                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-sage text-ink text-[10px] font-sans font-semibold tracking-widest uppercase">
-                                    {KIND_METADATA[piece.kind].label === 'Stories'
-                                      ? 'Stories'
-                                      : piece.kind}
-                                  </span>
-                                  <time
-                                    dateTime={piece.published_at || ''}
-                                    className="text-[11px] text-muted uppercase tracking-wider font-medium"
-                                  >
-                                    {formatDate(piece.published_at)}
-                                  </time>
+                              <div className="mt-5 pt-3 border-t border-line/60 flex items-center justify-between text-[11px] font-medium">
+                                <span className="inline-flex items-center gap-1 text-[#7A5238] group-hover:text-ink transition-colors">
+                                  Read
+                                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                                </span>
+                                <time dateTime={piece.published_at || ''} className="text-muted uppercase tracking-wider">
+                                  {formatDate(piece.published_at)}
+                                </time>
+                              </div>
+
+                              <span
+                                aria-hidden="true"
+                                className="absolute -bottom-6 right-5 bg-paper px-2 font-serif text-5xl leading-none text-[#9B8E78] group-hover:text-moss transition-colors select-none"
+                              >
+                                &rdquo;
+                              </span>
+                            </Link>
+                          </article>
+                        ) : (
+                          <article
+                            className={`editorial-card h-full rounded-2xl border overflow-hidden flex flex-col group ${
+                              piece.kind === 'poem'
+                                ? 'border-line border-l-[4px] border-l-sage bg-[#F6F2E8] shadow-[0_2px_10px_-6px_rgba(35,39,32,0.08)]'
+                                : piece.kind === 'reflection'
+                                ? 'border-moss/25 border-t-[3.5px] border-t-moss/70 bg-sage-soft/50 shadow-[0_2px_12px_-6px_rgba(35,39,32,0.09)]'
+                                : 'border-ink/15 bg-paper shadow-[0_3px_14px_-8px_rgba(35,39,32,0.14)]'
+                            }`}
+                          >
+                            <Link
+                              href={href}
+                              className="flex flex-col h-full focus-visible:outline-2 focus-visible:outline-moss focus-visible:outline-offset-[-2px] rounded-2xl"
+                            >
+                              {/* Top Thumbnail / Botanical Fallback */}
+                              <div className="p-2.5 pb-0">
+                                <div className="aspect-[4/3] w-full rounded-xl overflow-hidden border border-line/60 bg-[#EFEBE0] flex items-center justify-center">
+                                  {piece.featured_image_path ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
+                                    <img
+                                      src={piece.featured_image_path}
+                                      alt={piece.featured_image_alt || piece.title || 'Artwork preview'}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                                    />
+                                  ) : (
+                                    <BotanicalSprig className="w-20 h-20 text-ink/55 transition-transform duration-500 ease-out group-hover:scale-105 group-hover:-rotate-2" />
+                                  )}
                                 </div>
+                              </div>
 
-                                {(piece.kind !== 'quote' || piece.title?.trim()) && (
+                              {/* Body */}
+                              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                                <div>
+                                  <div className="flex items-center justify-between gap-2 mb-3">
+                                    <span
+                                      className={`inline-block px-2.5 py-0.5 text-[10px] font-sans font-semibold tracking-widest uppercase ${
+                                        piece.kind === 'poem'
+                                          ? 'rounded-full bg-paper border border-sage text-moss'
+                                          : piece.kind === 'reflection'
+                                          ? 'rounded-full bg-moss text-paper'
+                                          : 'rounded-sm bg-ink text-paper'
+                                      }`}
+                                    >
+                                      {piece.kind === 'story' ? 'Story' : piece.kind}
+                                    </span>
+                                    <time
+                                      dateTime={piece.published_at || ''}
+                                      className="text-[11px] text-muted uppercase tracking-wider font-medium"
+                                    >
+                                      {formatDate(piece.published_at)}
+                                    </time>
+                                  </div>
+
                                   <h4 className="font-serif text-xl sm:text-2xl text-ink font-medium leading-snug mb-2 group-hover:text-moss transition-colors">
                                     {piece.title || 'Untitled'}
                                   </h4>
-                                )}
 
-                                {piece.kind === 'quote' ? (
-                                  <blockquote className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">
-                                    &ldquo;{piece.body_md}&rdquo;
-                                  </blockquote>
-                                ) : piece.kind === 'poem' ? (
-                                  <p className="font-serif italic text-base text-ink/85 leading-relaxed whitespace-pre-line line-clamp-3">
-                                    &ldquo;
-                                    {piece.excerpt ||
-                                      piece.body_md.split('\n').slice(0, 3).join('\n')}
-                                    &rdquo;
-                                  </p>
-                                ) : (
-                                  <p className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">
-                                    {piece.excerpt || piece.body_md.slice(0, 140)}
-                                  </p>
-                                )}
-                              </div>
+                                  {piece.kind === 'poem' ? (
+                                    <p className="font-serif italic text-base text-ink/85 leading-relaxed whitespace-pre-line line-clamp-3 pl-3 border-l border-sage/80">
+                                      {piece.excerpt ||
+                                        piece.body_md.split('\n').slice(0, 3).join('\n')}
+                                    </p>
+                                  ) : piece.kind === 'reflection' ? (
+                                    <p className="font-serif italic text-base text-ink/85 leading-relaxed line-clamp-3">
+                                      &ldquo;{piece.excerpt || piece.body_md.slice(0, 140)}&rdquo;
+                                    </p>
+                                  ) : (
+                                    <p className="font-sans text-sm text-ink/80 leading-relaxed line-clamp-3">
+                                      {piece.excerpt || piece.body_md.slice(0, 140)}
+                                    </p>
+                                  )}
+                                </div>
 
-                              {/* Card Footer */}
-                              <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between text-xs font-medium">
-                                <span className="inline-flex items-center gap-1 text-[#7A5238] group-hover:text-ink transition-colors">
-                                  Read
-                                  <ArrowUpRight
-                                    className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                                    aria-hidden="true"
-                                  />
-                                </span>
-                                {readingTime && (
-                                  <span className="text-muted text-[11px]">
-                                    {readingTime} min read
+                                {/* Card Footer */}
+                                <div className="mt-4 pt-3 border-t border-line/60 flex items-center justify-between text-xs font-medium">
+                                  <span className="inline-flex items-center gap-1 text-[#7A5238] group-hover:text-ink transition-colors">
+                                    Read
+                                    <ArrowUpRight
+                                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                                      aria-hidden="true"
+                                    />
                                   </span>
-                                )}
+                                  {readingTime && (
+                                    <span className="text-muted text-[11px]">
+                                      {readingTime} min read
+                                    </span>
+                                  )}
+                                </div>
                               </div>
-                            </div>
-                          </Link>
-                        </article>
+                            </Link>
+                          </article>
+                        )}
                       </RevealOnScroll>
                     );
                   })}

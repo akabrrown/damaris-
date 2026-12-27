@@ -148,7 +148,7 @@ export default async function PoemDetailPage({ params }: PageProps) {
 
       {/* Verse body preserving stanzas, breaks, and indentations (FR-READ-02) */}
       <RevealOnScroll delay={80}>
-        <div className="poem-block text-ink text-left space-y-6 sm:space-y-8 my-8 max-w-[38ch]">
+        <div className="poem-block text-ink text-left space-y-6 sm:space-y-8 my-8 max-w-[40ch] pl-5 sm:pl-7 border-l-[3px] border-sage">
           {stanzas.map((stanza, sIdx) => (
             <p key={sIdx} className="m-0">
               {stanza.map((line, lIdx) => (

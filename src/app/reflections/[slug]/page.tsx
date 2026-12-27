@@ -132,7 +132,7 @@ export default async function ReflectionDetailPage({ params }: PageProps) {
 
       {/* Header */}
       <RevealOnScroll>
-        <header className="mb-8 pb-6 border-b border-line">
+        <header className="mb-8 p-6 sm:p-8 rounded-2xl border border-moss/25 border-t-[3.5px] border-t-moss/70 bg-sage-soft/45">
           <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-widest mb-4">
             Reflection
           </span>
