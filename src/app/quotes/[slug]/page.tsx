@@ -127,6 +127,10 @@ export default async function QuoteDetailPage({ params }: PageProps) {
             &ldquo;
           </span>
 
+          <span className="inline-block px-3 py-1 rounded-full bg-[#CFCAB9] text-ink text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-widest mb-6">
+            Quote
+          </span>
+
           {post.title?.trim() && (
             <h1 className="font-serif text-2xl sm:text-3xl font-medium text-ink mb-6">
               {post.title}

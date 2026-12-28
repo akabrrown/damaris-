@@ -134,20 +134,22 @@ export default async function ReflectionDetailPage({ params }: PageProps) {
       )}
 
       {/* Header */}
-      <div className="mb-8">
-        <span className="block mb-2 text-xs uppercase tracking-wider text-muted font-medium">
-          Reflection
-        </span>
-        <h1 className="font-serif text-3xl sm:text-5xl text-ink font-normal leading-tight tracking-tight mb-3">
-          {post.title}
-        </h1>
-        <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted font-medium">
-          <Calendar className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
-          <time dateTime={post.published_at || ''}>{formattedDate}</time>
-          <span aria-hidden="true">&middot;</span>
-          <span>{readingTime} min read</span>
-        </div>
-      </div>
+      <RevealOnScroll>
+        <header className="mb-8 pb-6 border-b border-line">
+          <span className="inline-block px-3 py-1 rounded-full bg-moss text-paper text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-widest mb-4">
+            Reflection
+          </span>
+          <h1 className="font-serif text-3xl sm:text-5xl text-ink font-normal leading-tight tracking-tight mb-3">
+            {post.title}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted font-medium">
+            <Calendar className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+            <time dateTime={post.published_at || ''}>{formattedDate}</time>
+            <span aria-hidden="true">&middot;</span>
+            <span>{readingTime} min read</span>
+          </div>
+        </header>
+      </RevealOnScroll>
 
       {/* Prose Body */}
       <RevealOnScroll delay={80}>
