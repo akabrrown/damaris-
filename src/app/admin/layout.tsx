@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import React from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
+import { AdminHeaderNav } from '@/components/admin-header-nav';
 
 export default async function AdminLayout({
   children,
@@ -10,64 +11,45 @@ export default async function AdminLayout({
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // If user is not authenticated, let them view /admin/login but block protected admin routes
-  // (In Next.js App Router, layout handles subroutes)
-
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       {user && (
-        <header className="bg-paper-deep border-b border-line px-4 sm:px-8 py-3 sticky top-0 z-40">
-          <div className="max-w-[1200px] mx-auto flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center space-x-6">
-              <Link href="/admin" className="flex items-center gap-2.5 font-serif text-xl text-ink font-semibold">
+        <header className="bg-paper-deep border-b border-line sticky top-0 z-40">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-3">
+            <div className="flex items-center justify-between gap-3">
+              <Link href="/admin" className="flex items-center gap-2.5 font-serif text-xl text-ink font-semibold shrink-0 min-h-[44px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/logo-monogram.png"
                   alt=""
                   width={29}
                   height={40}
-                  className="h-10 w-auto object-contain mix-blend-multiply contrast-125"
+                  className="h-9 sm:h-10 w-auto object-contain mix-blend-multiply contrast-125"
                 />
                 <span>Admin</span>
               </Link>
 
-              <nav aria-label="Admin navigation" className="flex items-center space-x-4 text-sm font-medium overflow-x-auto pb-1 sm:pb-0">
-                <Link href="/admin" className="text-muted hover:text-ink py-1">
-                  Dashboard
+              <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+                <Link
+                  href="/"
+                  target="_blank"
+                  className="min-h-[40px] inline-flex items-center px-2.5 rounded-md text-moss hover:text-ink hover:bg-paper/70 underline underline-offset-2 whitespace-nowrap"
+                >
+                  View site
                 </Link>
-                <Link href="/admin/posts" className="text-muted hover:text-ink py-1">
-                  Writing
-                </Link>
-                <Link href="/admin/comments" className="text-muted hover:text-ink py-1">
-                  Comments
-                </Link>
-                <Link href="/admin/books" className="text-muted hover:text-ink py-1">
-                  Books
-                </Link>
-                <Link href="/admin/about" className="text-muted hover:text-ink py-1">
-                  Settings
-                </Link>
-                <Link href="/admin/subscribers" className="text-muted hover:text-ink py-1">
-                  Subscribers
-                </Link>
-                <Link href="/admin/notifications" className="text-muted hover:text-ink py-1">
-                  Notifications
-                </Link>
-                <Link href="/admin/audit" className="text-muted hover:text-ink py-1">
-                  Audit
-                </Link>
-              </nav>
+                <form action="/auth/signout" method="POST">
+                  <button
+                    type="submit"
+                    className="min-h-[40px] inline-flex items-center px-2.5 rounded-md text-muted hover:text-alert hover:bg-paper/70 cursor-pointer whitespace-nowrap"
+                  >
+                    Sign out
+                  </button>
+                </form>
+              </div>
             </div>
 
-            <div className="flex items-center space-x-4 text-xs">
-              <Link href="/" target="_blank" className="text-moss hover:text-ink underline">
-                View live site &rarr;
-              </Link>
-              <form action="/auth/signout" method="POST">
-                <button type="submit" className="text-muted hover:text-alert cursor-pointer">
-                  Sign out
-                </button>
-              </form>
+            <div className="mt-3 border-t border-line/70 pt-3">
+              <AdminHeaderNav />
             </div>
           </div>
         </header>
