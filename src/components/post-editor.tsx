@@ -356,7 +356,7 @@ ${bodyMd.trim()}
           const created = await createPostAction({
             kind,
             title: title || undefined,
-            body_md: bodyMd || ' ',
+            body_md: bodyForSave || bodyMd || ' ',
             excerpt: finalExcerpt,
             attribution: attribution || undefined,
             slug: slug || generateSlug(title || 'item'),
