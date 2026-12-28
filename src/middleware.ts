@@ -32,7 +32,7 @@ export async function middleware(req: NextRequest) {
 
   // Content Security Policy. Production drops dev-only eval and Vercel Live allowances.
   const scriptSrc = isProduction
-    ? "script-src 'self' 'unsafe-inline'"
+    ? "script-src 'self'"
     : "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live";
   const styleSrc = isProduction
     ? "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
