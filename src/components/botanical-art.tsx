@@ -1,4 +1,4 @@
-import React from 'react';
+import Image from 'next/image';
 import { ParallaxLayer } from './motion-primitives';
 
 /**
@@ -88,14 +88,16 @@ export function AllWritingsHero({
     >
       {/* Parallax Botanical Photograph Layer */}
       <ParallaxLayer speed={0.14} className="absolute inset-0 pointer-events-none">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/hero-botanical.jpg"
           alt=""
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
+          fill
+          priority
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 1200px, 1600px"
+          width={1600}
+          height={900}
           className="absolute inset-0 w-full h-full object-cover object-right sm:object-center"
+          style={{ objectPosition: 'right' }}
         />
 
         {/* Subtle warm left scrim for rock-solid serif text contrast */}
