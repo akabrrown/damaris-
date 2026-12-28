@@ -224,13 +224,13 @@ export function PostEditor({
             </figure>
           )}
 
-          <div className={`poem-block text-ink space-y-6 sm:space-y-8 my-4 ${alignment ? '' : 'text-left'}`} style={alignment ? { textAlign: alignment } : undefined}>
+          <div className={`poem-block text-ink space-y-4 sm:space-y-6 my-2 ${alignment ? '' : 'text-left'}`} style={alignment ? { textAlign: alignment } : undefined}>
             {stanzas.map((stanza, sIdx) => (
               <p key={sIdx} className="m-0">
                 {stanza.map((line, lIdx) => (
                   <span
                     key={lIdx}
-                    className="poem-line block"
+                    className={`poem-line block ${alignment ? 'align-natural' : 'poem-line-hanging'}`}
                     dangerouslySetInnerHTML={{ __html: renderVerseLineHtml(line) }}
                   />
                 ))}
@@ -725,6 +725,7 @@ ${bodyMd.trim()}
                       ? 'Type the short quote here (maximum 600 characters)...'
                       : 'Write your story or reflection in Markdown...'
                   }
+                  style={kind === 'poem' && textAlignment !== 'left' ? { textAlign: textAlignment } : undefined}
                   className={`w-full p-4 bg-paper border border-ink text-ink text-base leading-relaxed rounded-none focus:outline-2 focus:outline-moss ${
                     kind === 'poem' ? 'font-serif' : 'font-sans'
                   }`}
@@ -761,6 +762,7 @@ ${bodyMd.trim()}
                     ? 'Type the short quote here (maximum 600 characters)...'
                     : 'Write your story or reflection in Markdown...'
                 }
+                style={kind === 'poem' && textAlignment !== 'left' ? { textAlign: textAlignment } : undefined}
                 className={`w-full p-4 bg-paper border border-ink text-ink text-base leading-relaxed rounded-none focus:outline-2 focus:outline-moss ${
                   kind === 'poem' ? 'font-serif' : 'font-sans'
                 }`}

@@ -220,9 +220,19 @@ body {
 }
 
 .poem-line {
+  margin: 0;
+}
+
+/* Hanging indent for left-aligned verses: wrapped lines align with text start (FR-READ-02) */
+.poem-line-hanging {
   padding-left: 1.5em;
   text-indent: -1.5em;
-  margin: 0;
+}
+
+/* Natural alignment for center/right/justify: no hanging-indent offset */
+.poem-line.align-natural {
+  padding-left: 0;
+  text-indent: 0;
 }
 
 .poem-line em,
