@@ -25,6 +25,7 @@ interface MarkdownToolbarProps {
   value: string;
   onChange: (value: string) => void;
   kind?: PostKind;
+  onAlign?: (alignment: 'left' | 'center' | 'right' | 'justify') => void;
 }
 
 export function wrapSelectionInTextarea(
@@ -126,29 +127,23 @@ export function alignSelectionInTextarea(
   alignment: 'left' | 'center' | 'right' | 'justify',
   onChange: (val: string) => void
 ) {
-  const start = textarea.selectionStart;
-  const end = textarea.selectionEnd;
-  const selected = value.slice(start, end);
-  const textToAlign = selected.length > 0 ? selected : 'Aligned text';
-
-  // Strip existing alignment wrapper if already present
-  const clean = textToAlign
+  // Apply alignment to the entire write-up (not just a selection).
+  const clean = value
+    .trim()
     .replace(/^<div align="(?:left|center|right|justify)">\s*/i, '')
-    .replace(/\s*<\/div>$/i, '');
+    .replace(/\s*<\/div>$/i, '')
+    .trim();
 
-  let replacement: string;
-  if (alignment === 'left') {
-    replacement = clean;
-  } else {
-    replacement = `<div align="${alignment}">\n\n${clean}\n\n</div>`;
-  }
+  const nextValue = alignment === 'left'
+    ? clean
+    : `<div align="${alignment}">\n\n${clean}\n\n</div>`;
 
-  const nextValue = value.slice(0, start) + replacement + value.slice(end);
   onChange(nextValue);
 
   requestAnimationFrame(() => {
     textarea.focus();
-    textarea.setSelectionRange(start, start + replacement.length);
+    const pos = nextValue.length;
+    textarea.setSelectionRange(pos, pos);
   });
 }
 
@@ -157,6 +152,7 @@ export function MarkdownToolbar({
   value,
   onChange,
   kind,
+  onAlign,
 }: MarkdownToolbarProps) {
   const isPoem = kind === 'poem';
   const isQuote = kind === 'quote';
@@ -177,6 +173,7 @@ export function MarkdownToolbar({
   };
 
   const handleAlign = (alignment: 'left' | 'center' | 'right' | 'justify') => {
+    if (onAlign) { onAlign(alignment); return; }
     if (!textareaRef.current) return;
     alignSelectionInTextarea(textareaRef.current, value, alignment, onChange);
   };

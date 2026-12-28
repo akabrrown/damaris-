@@ -9,8 +9,12 @@
 export function stripMarkdown(text: string): string {
   if (!text) return '';
 
+  const cleanedText = text
+    .replace(/^<div\s+align="(?:left|center|right|justify)"\s*>\s*/i, '')
+    .replace(/\s*<\/div>\s*$/i, '');
+
   return (
-    text
+    cleanedText
       // Remove code blocks
       .replace(/```[\s\S]*?```/g, '')
       // Remove inline code
@@ -53,9 +57,13 @@ export function generateExcerpt(
   maxLength: number = 240
 ): string {
   if (!content || !content.trim()) return '';
+  const contentWithoutAlignment = content
+    .replace(/^<div\s+align="(?:left|center|right|justify)"\s*>\s*/i, '')
+    .replace(/\s*<\/div>\s*$/i, '')
+    .trim();
 
   if (kind === 'poem') {
-    const rawLines = content.replace(/\r\n/g, '\n').split('\n');
+    const rawLines = contentWithoutAlignment.replace(/\r\n/g, '\n').split('\n');
     const validLines: string[] = [];
 
     for (const rawLine of rawLines) {
@@ -75,7 +83,7 @@ export function generateExcerpt(
   }
 
   // For stories, reflections, or general prose
-  const cleaned = stripMarkdown(content);
+  const cleaned = stripMarkdown(contentWithoutAlignment);
   // Collapse whitespace
   const singleLine = cleaned.replace(/\s+/g, ' ').trim();
   if (!singleLine) return '';

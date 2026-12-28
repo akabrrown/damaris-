@@ -7,6 +7,7 @@ import { calculateReadingTime } from '@/lib/reading-time';
 import { BotanicalSprig } from './botanical-art';
 import { EntryRow } from './entry-row';
 import { RevealOnScroll } from './motion-primitives';
+import { stripAlignmentMarkup } from '@/lib/content-renderer';
 
 const KIND_LABEL: Record<string, string> = {
   poem: 'Poem',
@@ -33,11 +34,12 @@ export function FeaturedWritingSection({ post }: { post: Post | null }) {
   const readingTime =
     post.kind === 'story' || post.kind === 'reflection' ? calculateReadingTime(post.body_md) : null;
   const kindLabel = KIND_LABEL[post.kind] || 'Writing';
+  const cleanBody = stripAlignmentMarkup(post.body_md || '');
   const excerpt =
     post.excerpt ||
     (post.kind === 'quote'
-      ? post.body_md
-      : post.body_md.replace(/\s+/g, ' ').trim().slice(0, 180));
+      ? cleanBody
+      : cleanBody.replace(/\s+/g, ' ').trim().slice(0, 180));
 
   return (
     <section aria-labelledby="featured-writing-heading" className="space-y-5">

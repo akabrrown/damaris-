@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { Calendar } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getPostComments } from '@/lib/queries';
-import { renderVerse, renderVerseLineHtml } from '@/lib/content-renderer';
+import { extractTextAlignment, renderVerse, renderVerseLineHtml, stripAlignmentMarkup } from '@/lib/content-renderer';
 import { BackButton } from '@/components/back-button';
 import { PrevNextNav } from '@/components/prev-next-nav';
 import { ShareButton } from '@/components/share-button';
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) return { title: 'Poem Not Found' };
 
   const title = post.title || 'Poem';
-  const description = post.excerpt || post.body_md.slice(0, 155);
+  const cleanBody = stripAlignmentMarkup(post.body_md);
+  const description = post.excerpt || cleanBody.slice(0, 155);
   const canonicalUrl = resolveAbsoluteUrl(`/poetry/${post.slug}`);
   const ogImage = resolveAbsoluteUrl(post.featured_image_path || '/images/og-default.png');
 
@@ -73,6 +74,8 @@ export default async function PoemDetailPage({ params }: PageProps) {
     getAdjacentPosts('poem', post),
     getPostComments(post.id),
   ]);
+  const { alignment } = extractTextAlignment(post.body_md);
+  const cleanBody = stripAlignmentMarkup(post.body_md);
   const stanzas = renderVerse(post.body_md);
 
   const formattedDate = post.published_at
@@ -92,7 +95,7 @@ export default async function PoemDetailPage({ params }: PageProps) {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: post.title || 'Poem',
-          description: post.excerpt || post.body_md.slice(0, 155),
+          description: post.excerpt || cleanBody.slice(0, 155),
           datePublished: post.published_at || post.created_at,
           dateModified: post.updated_at,
           author: { '@type': 'Person', name: 'Caroline Damaris Donkor' },
@@ -148,7 +151,7 @@ export default async function PoemDetailPage({ params }: PageProps) {
 
       {/* Verse body preserving stanzas, breaks, and indentations (FR-READ-02) */}
       <RevealOnScroll delay={80}>
-        <div className="poem-block text-ink text-left space-y-6 sm:space-y-8 my-8 max-w-[40ch] pl-5 sm:pl-7 border-l-[3px] border-sage">
+        <div className={`poem-block text-ink space-y-6 sm:space-y-8 my-8 max-w-[40ch] pl-5 sm:pl-7 border-l-[3px] border-sage ${alignment ? '' : 'text-left'}`} style={alignment ? { textAlign: alignment } : undefined}>
           {stanzas.map((stanza, sIdx) => (
             <p key={sIdx} className="m-0">
               {stanza.map((line, lIdx) => (

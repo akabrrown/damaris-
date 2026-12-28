@@ -10,6 +10,7 @@ import { SubscribeForm } from '@/components/subscribe-form';
 import { RevealOnScroll } from '@/components/motion-primitives';
 import { JsonLd } from '@/components/json-ld';
 import { resolveAbsoluteUrl } from '@/lib/site-config';
+import { stripAlignmentMarkup } from '@/lib/content-renderer';
 
 export const revalidate = 60;
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const book = await getBookBySlug(slug);
   if (!book) return { title: 'Book Not Found' };
 
-  const description = book.subtitle || book.synopsis_md.slice(0, 155);
+  const cleanSynopsis = stripAlignmentMarkup(book.synopsis_md || '');
+  const description = book.subtitle || cleanSynopsis.slice(0, 155);
   const canonicalUrl = resolveAbsoluteUrl(`/books/${book.slug}`);
   const ogImage = resolveAbsoluteUrl(book.cover_path || '/images/og-default.png');
 
@@ -63,6 +65,7 @@ export default async function BookDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const cleanSynopsis = stripAlignmentMarkup(book.synopsis_md || '');
   const synopsisHtml = sanitizeMarkdown(book.synopsis_md);
   const excerptHtml = book.excerpt_md ? sanitizeMarkdown(book.excerpt_md) : null;
 
@@ -79,7 +82,7 @@ export default async function BookDetailPage({ params }: PageProps) {
           '@context': 'https://schema.org',
           '@type': 'Book',
           name: book.title,
-          description: book.subtitle || book.synopsis_md.slice(0, 155),
+          description: book.subtitle || cleanSynopsis.slice(0, 155),
           author: { '@type': 'Person', name: 'Caroline Damaris Donkor' },
           ...(book.cover_path ? { image: book.cover_path } : {}),
           ...(book.release_date ? { datePublished: book.release_date } : {}),

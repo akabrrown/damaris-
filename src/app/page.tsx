@@ -1,9 +1,14 @@
-import React from 'react';
+﻿import React from 'react';
+import type { Metadata } from 'next';
 import { getFeaturedPost, getRecentPosts, getSiteSettings } from '@/lib/queries';
 import { AllWritingsHero } from '@/components/botanical-art';
 import { FeaturedWritingSection, LatestWritingSection } from '@/components/home-writing-sections';
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
 
 export default async function HomePage() {
   const settings = await getSiteSettings();

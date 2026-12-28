@@ -1,7 +1,7 @@
 import React from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { renderVerse, renderVerseLineHtml, sanitizeMarkdown } from '@/lib/content-renderer';
+import { extractTextAlignment, renderVerse, renderVerseLineHtml, sanitizeMarkdown } from '@/lib/content-renderer';
 import { calculateReadingTime } from '@/lib/reading-time';
 
 interface PageProps {
@@ -25,6 +25,7 @@ export default async function DraftPreviewPage({ params }: PageProps) {
     .single();
 
   if (!post) notFound();
+  const { alignment } = extractTextAlignment(post.body_md || '');
 
   return (
     <div>
@@ -58,7 +59,7 @@ export default async function DraftPreviewPage({ params }: PageProps) {
             </figure>
           )}
 
-          <div className="poem-block text-ink text-left space-y-6 sm:space-y-8">
+          <div className={`poem-block text-ink space-y-6 sm:space-y-8 ${alignment ? '' : 'text-left'}`} style={alignment ? { textAlign: alignment } : undefined}>
             {renderVerse(post.body_md).map((stanza, sIdx) => (
               <p key={sIdx} className="m-0">
                 {stanza.map((line, lIdx) => (
@@ -121,6 +122,7 @@ export default async function DraftPreviewPage({ params }: PageProps) {
 
           <div
             className="prose-reading leading-relaxed"
+            style={alignment ? { textAlign: alignment } : undefined}
             dangerouslySetInnerHTML={{ __html: sanitizeMarkdown(post.body_md) }}
           />
         </article>

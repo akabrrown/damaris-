@@ -5,7 +5,8 @@ import { sanitizeMarkdown } from '@/lib/content-renderer';
 import { BackButton } from '@/components/back-button';
 import { SubscribeForm } from '@/components/subscribe-form';
 import { RevealOnScroll } from '@/components/motion-primitives';
-import { resolveAuthorName } from '@/lib/site-config';
+import { resolveAuthorName, resolveAbsoluteUrl } from '@/lib/site-config';
+import { JsonLd } from '@/components/json-ld';
 
 export const metadata: Metadata = {
   title: 'About Caroline',
@@ -38,6 +39,21 @@ export default async function AboutPage() {
 
   return (
     <article className="max-w-[900px] mx-auto py-2 sm:py-6">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          name: `About ${authorName}`,
+          url: resolveAbsoluteUrl('/about'),
+          mainEntity: {
+            '@type': 'Person',
+            name: authorName,
+            image: resolveAbsoluteUrl(photoPath),
+            jobTitle: 'Writer & Poet',
+            nationality: 'Ghanaian',
+          },
+        }}
+      />
       {/* Back Link */}
       <div className="mb-8">
         <BackButton fallbackHref="/" label="Back" />

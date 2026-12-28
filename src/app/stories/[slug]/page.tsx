@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { Calendar } from 'lucide-react';
 import { getPostBySlug, getAdjacentPosts, getPostComments } from '@/lib/queries';
-import { sanitizeMarkdown } from '@/lib/content-renderer';
+import { extractTextAlignment, sanitizeMarkdown, stripAlignmentMarkup } from '@/lib/content-renderer';
 import { calculateReadingTime } from '@/lib/reading-time';
 import { BackButton } from '@/components/back-button';
 import { PrevNextNav } from '@/components/prev-next-nav';
@@ -26,7 +26,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!post) return { title: 'Story Not Found' };
 
   const title = post.title || 'Short Story';
-  const description = post.excerpt || post.body_md.slice(0, 155);
+  const cleanBody = stripAlignmentMarkup(post.body_md);
+  const description = post.excerpt || cleanBody.slice(0, 155);
   const canonicalUrl = resolveAbsoluteUrl(`/stories/${post.slug}`);
   const ogImage = resolveAbsoluteUrl(post.featured_image_path || '/images/og-default.png');
 
@@ -75,6 +76,8 @@ export default async function StoryDetailPage({ params }: PageProps) {
     getPostComments(post.id),
   ]);
   const readingTime = calculateReadingTime(post.body_md);
+  const { alignment } = extractTextAlignment(post.body_md);
+  const cleanBody = stripAlignmentMarkup(post.body_md);
   const bodyHtml = sanitizeMarkdown(post.body_md);
 
   const formattedDate = post.published_at
@@ -94,7 +97,7 @@ export default async function StoryDetailPage({ params }: PageProps) {
           '@context': 'https://schema.org',
           '@type': 'Article',
           headline: post.title || 'Short Story',
-          description: post.excerpt || post.body_md.slice(0, 155),
+          description: post.excerpt || cleanBody.slice(0, 155),
           datePublished: post.published_at || post.created_at,
           dateModified: post.updated_at,
           author: { '@type': 'Person', name: 'Caroline Damaris Donkor' },
@@ -157,6 +160,7 @@ export default async function StoryDetailPage({ params }: PageProps) {
       <RevealOnScroll delay={80}>
         <div
           className="prose-reading leading-relaxed max-w-[62ch]"
+          style={alignment ? { textAlign: alignment } : undefined}
           dangerouslySetInnerHTML={{ __html: bodyHtml }}
         />
       </RevealOnScroll>

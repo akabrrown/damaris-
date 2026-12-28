@@ -27,6 +27,7 @@ const hankenGrotesk = Hanken_Grotesk({
 const SITE_URL = getSiteUrl();
 const DEFAULT_OG_IMAGE = resolveAbsoluteUrl('/images/og-default.png');
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 
 export const viewport: Viewport = {
   themeColor: '#FAF8F2',
@@ -40,10 +41,10 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   title: {
     template: '%s | Caroline Damaris Donkor',
-    default: 'Caroline Damaris Donkor — Giving the unsaid a voice',
+    default: 'Caroline Damaris Donkor - Giving the unsaid a voice',
   },
   description:
-    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor - honest words for the things we feel but rarely say.',
   keywords: [
     'Caroline Damaris Donkor',
     'Ghanaian writer',
@@ -63,9 +64,8 @@ export const metadata: Metadata = {
     title: 'Caroline',
   },
   alternates: {
-    canonical: SITE_URL,
     types: {
-      'application/rss+xml': [{ url: `${SITE_URL}/feed.xml`, title: 'Caroline Damaris Donkor — RSS Feed' }],
+      'application/rss+xml': [{ url: `${SITE_URL}/feed.xml`, title: 'Caroline Damaris Donkor - RSS Feed' }],
     },
   },
   openGraph: {
@@ -73,9 +73,9 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: SITE_URL,
     siteName: 'Caroline Damaris Donkor',
-    title: 'Caroline Damaris Donkor — Giving the unsaid a voice',
+    title: 'Caroline Damaris Donkor - Giving the unsaid a voice',
     description:
-    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+      'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor - honest words for the things we feel but rarely say.',
     images: [
       {
         url: DEFAULT_OG_IMAGE,
@@ -83,15 +83,15 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'Caroline Damaris Donkor — Giving the unsaid a voice',
+        alt: 'Caroline Damaris Donkor - Giving the unsaid a voice',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Caroline Damaris Donkor — Giving the unsaid a voice',
+    title: 'Caroline Damaris Donkor - Giving the unsaid a voice',
     description:
-    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+      'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor - honest words for the things we feel but rarely say.',
     creator: '@carolinedonkor',
     images: [DEFAULT_OG_IMAGE],
   },
@@ -106,6 +106,7 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   icons: {
     icon: [
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -134,7 +135,7 @@ export default async function RootLayout({
         url: SITE_URL,
         name: authorName,
         description:
-    'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor — honest words for the things we feel but rarely say.',
+          'Poetry, short stories, reflections, and quotes by Ghanaian writer Caroline Damaris Donkor - honest words for the things we feel but rarely say.',
         inLanguage: 'en',
       },
       {
@@ -184,4 +185,3 @@ export default async function RootLayout({
     </html>
   );
 }
-

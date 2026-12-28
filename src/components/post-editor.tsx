@@ -19,7 +19,7 @@ import {
   prefixLinesInTextarea,
   outdentLinesInTextarea,
 } from '@/components/markdown-toolbar';
-import { renderVerse, renderVerseLineHtml, sanitizeMarkdown } from '@/lib/content-renderer';
+import { extractTextAlignment, renderVerse, renderVerseLineHtml, sanitizeMarkdown } from '@/lib/content-renderer';
 import { getPiecePath } from '@/lib/routing';
 import { Edit3, Eye, Columns2, HelpCircle, Image as ImageIcon, Upload, Loader2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -57,7 +57,9 @@ export function PostEditor({
   const [showQuoteTitle, setShowQuoteTitle] = useState(Boolean(initialPost?.title?.trim()));
   const [slug, setSlug] = useState(initialPost?.slug || '');
   const [isCustomSlug, setIsCustomSlug] = useState(Boolean(initialPost?.slug));
-  const [bodyMd, setBodyMd] = useState(initialPost?.body_md || '');
+  const initialBody = extractTextAlignment(initialPost?.body_md || '');
+  const [bodyMd, setBodyMd] = useState(initialBody.content || '');
+  const [textAlignment, setTextAlignment] = useState<'left' | 'center' | 'right' | 'justify'>(initialBody.alignment || 'left');
   const [excerpt, setExcerpt] = useState(initialPost?.excerpt || '');
   const [isCustomExcerpt, setIsCustomExcerpt] = useState(Boolean(initialPost?.excerpt));
   const [attribution, setAttribution] = useState(initialPost?.attribution || '');
@@ -189,6 +191,7 @@ export function PostEditor({
         </div>
       );
     }
+    const alignment = textAlignment !== 'left' ? textAlignment : null;
 
     if (kind === 'poem') {
       const stanzas = renderVerse(bodyMd);
@@ -221,7 +224,7 @@ export function PostEditor({
             </figure>
           )}
 
-          <div className="poem-block text-ink text-left space-y-6 sm:space-y-8 my-4">
+          <div className={`poem-block text-ink space-y-6 sm:space-y-8 my-4 ${alignment ? '' : 'text-left'}`} style={alignment ? { textAlign: alignment } : undefined}>
             {stanzas.map((stanza, sIdx) => (
               <p key={sIdx} className="m-0">
                 {stanza.map((line, lIdx) => (
@@ -286,11 +289,18 @@ export function PostEditor({
 
         <div
           className="prose-reading leading-relaxed"
+          style={alignment ? { textAlign: alignment } : undefined}
           dangerouslySetInnerHTML={{ __html: sanitizeMarkdown(bodyMd) }}
         />
       </article>
     );
   };
+
+  const bodyForSave = textAlignment !== 'left' ? `<div align="${textAlignment}">
+
+${bodyMd.trim()}
+
+</div>` : bodyMd;
 
   const handleAutoSave = React.useCallback(async () => {
     if (!id || !bodyMd.trim()) return;
@@ -302,7 +312,7 @@ export function PostEditor({
     try {
       await updatePostAction(id, {
         title: title || undefined,
-        body_md: bodyMd,
+        body_md: bodyForSave,
         excerpt: finalExcerpt,
         attribution: attribution || undefined,
         slug: slug || undefined,
@@ -363,7 +373,7 @@ export function PostEditor({
         } else {
           await updatePostAction(id, {
             title: title || undefined,
-            body_md: bodyMd,
+            body_md: bodyForSave,
             excerpt: finalExcerpt,
             attribution: attribution || undefined,
             slug: slug || undefined,

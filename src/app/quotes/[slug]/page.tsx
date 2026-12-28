@@ -9,6 +9,8 @@ import { SubscribeForm } from '@/components/subscribe-form';
 import { CommentsSection } from '@/components/comments-section';
 import { RevealOnScroll } from '@/components/motion-primitives';
 import { resolveAbsoluteUrl } from '@/lib/site-config';
+import { JsonLd } from '@/components/json-ld';
+import { extractTextAlignment, stripAlignmentMarkup } from '@/lib/content-renderer';
 
 export const revalidate = 60;
 
@@ -21,9 +23,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPostBySlug('quote', slug);
   if (!post) return { title: 'Quote Not Found' };
 
+  const cleanBody = stripAlignmentMarkup(post.body_md);
   const customTitle = post.title?.trim();
-  const title = customTitle || `Quote: "${post.body_md.slice(0, 50)}${post.body_md.length > 50 ? '…' : ''}"`;
-  const description = post.body_md.slice(0, 160);
+  const title = customTitle || `Quote: "${cleanBody.slice(0, 50)}${cleanBody.length > 50 ? '…' : ''}"`;
+  const description = cleanBody.slice(0, 160);
   const canonicalUrl = resolveAbsoluteUrl(`/quotes/${post.slug}`);
   const ogImage = resolveAbsoluteUrl(post.featured_image_path || '/images/og-default.png');
 
@@ -89,13 +92,29 @@ export default async function QuoteDetailPage({ params }: PageProps) {
     (settings?.author_name && settings.author_name !== '[Author Name]'
       ? settings.author_name
       : 'Caroline Damaris Donkor');
+  const { alignment } = extractTextAlignment(post.body_md);
+  const cleanBody = stripAlignmentMarkup(post.body_md);
+
+  const canonicalUrl = resolveAbsoluteUrl(`/quotes/${post.slug}`);
 
   return (
     <article className="max-w-[700px] mx-auto py-2 sm:py-6">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'CreativeWork',
+          name: post.title?.trim() || `Quote by ${authorName}`,
+          text: cleanBody,
+          author: { '@type': 'Person', name: authorName },
+          datePublished: post.published_at || post.created_at,
+          dateModified: post.updated_at,
+          url: canonicalUrl,
+        }}
+      />
       {/* Top Bar: Smart Back + Share */}
       <div className="flex items-center justify-between gap-4 mb-10">
         <BackButton fallbackHref="/quotes" label="Back" />
-        <ShareButton title={`Quote: "${post.body_md.slice(0, 60)}"`} excerpt={post.body_md} />
+        <ShareButton title={`Quote: "${cleanBody.slice(0, 60)}"`} excerpt={cleanBody} />
       </div>
 
       {/* Decorative Quote Card (Website.pdf Page 4) */}
@@ -114,8 +133,8 @@ export default async function QuoteDetailPage({ params }: PageProps) {
             </h1>
           )}
 
-          <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto whitespace-pre-line">
-            {post.body_md}
+          <blockquote className={`font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto whitespace-pre-line ${alignment ? '' : ''}`} style={alignment ? { textAlign: alignment } : undefined}>
+            {cleanBody}
           </blockquote>
 
           <div className="mt-8 text-lg sm:text-xl font-serif text-ink/85">

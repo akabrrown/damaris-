@@ -1,6 +1,22 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 
+export type TextAlignment = 'left' | 'center' | 'right' | 'justify';
+
+export function extractTextAlignment(markdown: string): { alignment: TextAlignment | null; content: string } {
+  if (!markdown) return { alignment: null, content: '' };
+  const trimmed = markdown.trim();
+  const match = trimmed.match(/^<div\s+align="(left|center|right|justify)"\s*>\s*([\s\S]*?)\s*<\/div>\s*$/i);
+  if (match) {
+    return { alignment: match[1].toLowerCase() as TextAlignment, content: match[2].trim() };
+  }
+  return { alignment: null, content: markdown };
+}
+
+export function stripAlignmentMarkup(markdown: string): string {
+  return extractTextAlignment(markdown).content;
+}
+
 /**
  * Parses poem / verse text into structured stanzas and lines.
  * Preserves line breaks, blank-line stanzas, and leading space indentation (FR-READ-02).
@@ -9,7 +25,8 @@ import sanitizeHtml from 'sanitize-html';
 export function renderVerse(text: string): string[][] {
   if (!text) return [];
 
-  const normalized = text.replace(/\r\n/g, '\n');
+  const { content } = extractTextAlignment(text);
+  const normalized = content.replace(/\r\n/g, '\n');
   const lines = normalized.split('\n');
   const stanzas: string[][] = [];
   let current: string[] = [];
@@ -114,8 +131,9 @@ function preserveExtraBlankLines(markdown: string): string {
  */
 export function sanitizeMarkdown(markdown: string): string {
   if (!markdown) return '';
+  const { content } = extractTextAlignment(markdown);
 
-  const rawHtml = marked.parse(preserveExtraBlankLines(markdown), { async: false, breaks: true, gfm: true }) as string;
+  const rawHtml = marked.parse(preserveExtraBlankLines(content), { async: false, breaks: true, gfm: true }) as string;
 
   return sanitizeHtml(rawHtml, {
     allowedTags: [

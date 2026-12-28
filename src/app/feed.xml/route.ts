@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createPublicClient } from '@/lib/supabase/server';
 import { getPiecePath } from '@/lib/routing';
 import { getSiteUrl, resolveAuthorName } from '@/lib/site-config';
+import { stripAlignmentMarkup } from '@/lib/content-renderer';
 
 export const revalidate = 300; // 5 minutes cache
 
@@ -60,8 +61,9 @@ export async function GET() {
       const pubDate = post.published_at
         ? new Date(post.published_at).toUTCString()
         : latestDate;
-      const title = post.title || post.body_md.slice(0, 50);
-      const description = post.excerpt || post.body_md.slice(0, 300);
+      const cleanBody = stripAlignmentMarkup(post.body_md || '');
+      const title = post.title || cleanBody.slice(0, 50);
+      const description = post.excerpt || cleanBody.slice(0, 300);
 
       return `
     <item>
