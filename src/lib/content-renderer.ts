@@ -5,12 +5,34 @@ export type TextAlignment = 'left' | 'center' | 'right' | 'justify';
 
 export function extractTextAlignment(markdown: string): { alignment: TextAlignment | null; content: string } {
   if (!markdown) return { alignment: null, content: '' };
-  const trimmed = markdown.trim();
-  const match = trimmed.match(/^<div\s+align="(left|center|right|justify)"\s*>\s*([\s\S]*?)\s*<\/div>\s*$/i);
-  if (match) {
-    return { alignment: match[1].toLowerCase() as TextAlignment, content: match[2].trim() };
+
+  // Detect alignment from the first align wrapper anywhere in the body.
+  const alignMatch = markdown.match(/<div\s+align="(left|center|right|justify)"\s*>/i);
+  if (!alignMatch) {
+    return { alignment: null, content: markdown };
   }
-  return { alignment: null, content: markdown };
+  const alignment = alignMatch[1].toLowerCase() as TextAlignment;
+
+  // Strip every align wrapper (opening and its balanced closing tag) while keeping
+  // inner content intact. Handles both fully-wrapped and partially-wrapped bodies
+  // (legacy selection-based alignment), so the alignment applies to the whole write-up.
+  let depth = 0;
+  const cleaned = markdown.replace(
+    /<div\s+align="(left|center|right|justify)"\s*>|<\/div>/gi,
+    (tag) => {
+      if (/^<div/i.test(tag)) {
+        depth += 1;
+        return '';
+      }
+      if (depth > 0) {
+        depth -= 1;
+        return '';
+      }
+      return tag; // keep unrelated closing tags
+    }
+  );
+
+  return { alignment, content: cleaned.trim() };
 }
 
 export function stripAlignmentMarkup(markdown: string): string {
