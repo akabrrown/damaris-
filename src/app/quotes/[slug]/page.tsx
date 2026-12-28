@@ -114,7 +114,7 @@ export default async function QuoteDetailPage({ params }: PageProps) {
             </h1>
           )}
 
-          <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto">
+          <blockquote className="font-serif text-2xl sm:text-3xl md:text-4xl text-ink leading-relaxed font-normal max-w-[36ch] mx-auto whitespace-pre-line">
             {post.body_md}
           </blockquote>
 

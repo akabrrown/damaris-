@@ -70,7 +70,7 @@ export function renderVerseLineHtml(line: string): string {
 export function sanitizeMarkdown(markdown: string): string {
   if (!markdown) return '';
 
-  const rawHtml = marked.parse(markdown, { async: false }) as string;
+  const rawHtml = marked.parse(markdown, { async: false, breaks: true, gfm: true }) as string;
 
   return sanitizeHtml(rawHtml, {
     allowedTags: [

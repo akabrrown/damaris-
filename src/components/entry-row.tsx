@@ -50,7 +50,7 @@ export function EntryRow({ post, showKindLabel = true }: EntryRowProps) {
             </h2>
           )}
 
-          <blockquote className="font-serif text-xl sm:text-2xl text-ink leading-relaxed max-w-[46ch] mx-auto">
+          <blockquote className="font-serif text-xl sm:text-2xl text-ink leading-relaxed max-w-[46ch] mx-auto whitespace-pre-line">
             {post.body_md}
           </blockquote>
 

@@ -67,7 +67,7 @@ export function FeaturedWritingSection({ post }: { post: Post | null }) {
                 {post.title || (post.kind === 'quote' ? 'A quote' : 'Untitled')}
               </h3>
 
-              <p className={`text-lg sm:text-xl leading-relaxed line-clamp-3 ${post.kind === 'poem' ? 'font-serif italic text-ink/85 pl-4 border-l border-sage/80 whitespace-pre-line' : post.kind === 'quote' ? 'font-serif italic text-ink/85' : 'font-serif italic text-ink/85'}`}>
+              <p className={`text-lg sm:text-xl leading-relaxed line-clamp-3 whitespace-pre-line ${post.kind === 'poem' ? 'font-serif italic text-ink/85 pl-4 border-l border-sage/80' : 'font-serif italic text-ink/85'}`}>
                 {post.kind === 'quote' ? `“${excerpt}”` : excerpt}
               </p>
 
