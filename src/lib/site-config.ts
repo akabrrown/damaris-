@@ -18,7 +18,9 @@ export function resolveAuthorName(value?: string | null): string {
 export function getSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (explicit && !explicit.includes('localhost')) {
-    return explicit.replace(/\/$/, '');
+    // Production must emit HTTPS so sitemap, canonical, robots, and OG URLs
+    // match the protocol Google and social crawlers fetch over.
+    return explicit.replace(/\/$/, '').replace(/^http:\/\//i, 'https://');
   }
 
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
