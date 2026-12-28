@@ -76,7 +76,7 @@ export default async function DraftPreviewPage({ params }: PageProps) {
 
       {post.kind === 'quote' && (
         <article className="max-w-[52ch] mx-auto py-16 text-center">
-          <blockquote className="font-serif italic text-3xl sm:text-4xl text-ink leading-relaxed font-normal">
+          <blockquote className="font-serif italic text-3xl sm:text-4xl text-ink leading-relaxed font-normal whitespace-pre-line">
             &ldquo;{post.body_md}&rdquo;
           </blockquote>
           <p className="mt-6 text-sm uppercase tracking-wider text-muted font-medium">

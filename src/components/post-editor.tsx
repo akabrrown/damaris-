@@ -241,7 +241,7 @@ export function PostEditor({
     if (kind === 'quote') {
       return (
         <article className="max-w-[52ch] mx-auto py-8 text-center">
-          <blockquote className="font-serif italic text-2xl sm:text-3xl text-ink leading-relaxed font-normal">
+          <blockquote className="font-serif italic text-2xl sm:text-3xl text-ink leading-relaxed font-normal whitespace-pre-line">
             &ldquo;{bodyMd}&rdquo;
           </blockquote>
           {attribution && (

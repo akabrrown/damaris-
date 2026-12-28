@@ -71,8 +71,8 @@ body {
 }
 
 .prose-reading p {
-  margin-top: 1.4em;
-  margin-bottom: 1.4em;
+  margin-top: 1.5em;
+  margin-bottom: 1.5em;
 }
 
 .prose-reading > :first-child {
@@ -84,13 +84,13 @@ body {
 }
 
 .prose-reading p + p {
-  margin-top: 1.4em;
+  margin-top: 1.5em;
 }
 
 /* Preserve visible spacing when writers use single line breaks in prose. */
 .prose-reading br {
   display: block;
-  margin-bottom: 0.7em;
+  margin-bottom: 0.85em;
   content: "";
 }
 .prose-reading pre br,
