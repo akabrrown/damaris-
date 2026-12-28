@@ -710,6 +710,7 @@ ${bodyMd.trim()}
                   value={bodyMd}
                   onChange={handleBodyChange}
                   kind={kind}
+                  onAlign={setTextAlignment}
                 />
                 <textarea
                   ref={textareaRef}
@@ -747,6 +748,7 @@ ${bodyMd.trim()}
                 value={bodyMd}
                 onChange={handleBodyChange}
                 kind={kind}
+                onAlign={setTextAlignment}
               />
               <textarea
                 ref={textareaRef}
