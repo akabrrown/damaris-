@@ -230,7 +230,7 @@ export function PostEditor({
                 {stanza.map((line, lIdx) => (
                   <span
                     key={lIdx}
-                    className={`poem-line block ${alignment ? 'align-natural' : 'poem-line-hanging'}`}
+                    className="poem-line block"
                     dangerouslySetInnerHTML={{ __html: renderVerseLineHtml(line) }}
                   />
                 ))}
