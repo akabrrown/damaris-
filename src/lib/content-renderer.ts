@@ -4,19 +4,50 @@ import sanitizeHtml from 'sanitize-html';
 /**
  * Parses poem / verse text into structured stanzas and lines.
  * Preserves line breaks, blank-line stanzas, and leading space indentation (FR-READ-02).
+ * Extra blank lines between stanzas are preserved as spacer stanzas.
  */
 export function renderVerse(text: string): string[][] {
   if (!text) return [];
 
-  // Normalize Windows newlines
   const normalized = text.replace(/\r\n/g, '\n');
+  const lines = normalized.split('\n');
+  const stanzas: string[][] = [];
+  let current: string[] = [];
+  let pendingBlankLines = 0;
+  let hasSeenStanza = false;
 
-  // Stanzas separated by 2 or more newlines
-  const stanzaBlocks = normalized.split(/\n{2,}/);
+  const flush = () => {
+    if (current.length > 0 && current.some((l) => l.trim().length > 0)) {
+      stanzas.push(current);
+      hasSeenStanza = true;
+    }
+    current = [];
+  };
 
-  return stanzaBlocks
-    .map((stanza) => stanza.split('\n'))
-    .filter((stanza) => stanza.length > 0 && stanza.some((line) => line.trim().length > 0));
+  for (const line of lines) {
+    if (line.trim() === '') {
+      if (current.some((l) => l.trim().length > 0)) {
+        flush();
+        pendingBlankLines = 1; // first blank line = stanza separator
+      } else if (hasSeenStanza) {
+        pendingBlankLines += 1;
+      }
+      // leading blank lines before first stanza are ignored
+    } else {
+      if (hasSeenStanza && pendingBlankLines > 1) {
+        // Extra blank lines beyond the single stanza separator => preserve as spacers
+        const extra = pendingBlankLines - 1;
+        for (let i = 0; i < extra; i++) {
+          stanzas.push(['']);
+        }
+      }
+      pendingBlankLines = 0;
+      current.push(line);
+    }
+  }
+  flush();
+
+  return stanzas;
 }
 
 /**
@@ -63,6 +94,20 @@ export function renderVerseLineHtml(line: string): string {
   return `${leadingSpaces}${sanitized}`;
 }
 
+function preserveExtraBlankLines(markdown: string): string {
+  // Preserve intentional extra blank lines outside fenced code blocks.
+  const parts = markdown.split(/(```[\s\S]*?```)/g);
+  return parts
+    .map((part, i) => {
+      if (i % 2 === 1) return part; // fenced code block
+      return part.replace(/\n{3,}/g, (match) => {
+        const extra = match.length - 2;
+        return '\n\n' + '&nbsp;\n\n'.repeat(Math.max(0, extra - 1));
+      });
+    })
+    .join('');
+}
+
 /**
  * Parses markdown to HTML and strictly sanitizes it.
  * Strips dangerous tags (script, iframe, style, object) and forces rel="noopener noreferrer" on links.
@@ -70,7 +115,7 @@ export function renderVerseLineHtml(line: string): string {
 export function sanitizeMarkdown(markdown: string): string {
   if (!markdown) return '';
 
-  const rawHtml = marked.parse(markdown, { async: false, breaks: true, gfm: true }) as string;
+  const rawHtml = marked.parse(preserveExtraBlankLines(markdown), { async: false, breaks: true, gfm: true }) as string;
 
   return sanitizeHtml(rawHtml, {
     allowedTags: [
