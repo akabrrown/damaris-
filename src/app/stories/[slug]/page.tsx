@@ -148,11 +148,6 @@ export default async function StoryDetailPage({ params }: PageProps) {
             <span aria-hidden="true">&middot;</span>
             <span>{readingTime} min read</span>
           </div>
-          {post.excerpt && (
-            <p className="font-serif italic text-xl text-ink/85 mt-4 leading-relaxed">
-              &ldquo;{post.excerpt}&rdquo;
-            </p>
-          )}
         </header>
       </RevealOnScroll>
 
