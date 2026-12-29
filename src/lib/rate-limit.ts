@@ -191,6 +191,41 @@ export async function checkCommentRateLimit(ip: string): Promise<RateLimitResult
   }
 }
 
+let analyticsLimiter: Ratelimit | null = null;
+
+function getAnalyticsLimiter(redis: Redis): Ratelimit {
+  if (!analyticsLimiter) {
+    analyticsLimiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(30, '1 m'),
+      prefix: 'writers:analytics_ip',
+      ephemeralCache,
+    });
+  }
+  return analyticsLimiter;
+}
+
+/**
+ * Checks rate limit for anonymous page-view beacons:
+ * - 30 page views per IP per minute
+ */
+export async function checkAnalyticsRateLimit(ip: string): Promise<RateLimitResult> {
+  const redis = getRedis();
+
+  if (!redis) {
+    return inMemoryRateLimit(`analytics_ip_${ip}`, 30, 60);
+  }
+
+  try {
+    const res = await getAnalyticsLimiter(redis).limit(ip);
+    return { success: res.success, reset: res.reset };
+  } catch (error) {
+    tripRedisCircuit();
+    console.error('[RateLimit Warning] Upstash Redis call failed for analytics check, using graceful fallback:', error);
+    return inMemoryRateLimit(`analytics_ip_${ip}`, 30, 60);
+  }
+}
+
 let pushLimiter: Ratelimit | null = null;
 
 function getPushLimiter(redis: Redis): Ratelimit {

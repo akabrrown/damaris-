@@ -19,7 +19,67 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    const isProduction = process.env.NODE_ENV === 'production';
+    const scriptSrc = isProduction
+      ? "script-src 'self' 'unsafe-inline'"
+      : "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live";
+    const styleSrc = isProduction
+      ? "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com"
+      : "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://vercel.live";
+    const imgSrc = isProduction
+      ? "img-src 'self' blob: data: https://*.supabase.co"
+      : "img-src 'self' blob: data: https://*.supabase.co https://vercel.live https://vercel.com";
+    const fontSrc = isProduction
+      ? "font-src 'self' https://fonts.gstatic.com"
+      : "font-src 'self' https://fonts.gstatic.com https://vercel.live";
+    const connectSrc = isProduction
+      ? "connect-src 'self' https://*.supabase.co https://qstash.upstash.io https://*.upstash.io"
+      : "connect-src 'self' https://*.supabase.co https://qstash.upstash.io https://*.upstash.io https://vercel.live https://*.pusher.com wss://*.pusher.com";
+    const frameSrc = isProduction ? "frame-src 'none'" : "frame-src 'self' https://vercel.live";
+    const frameAncestors = isProduction ? "frame-ancestors 'self'" : "frame-ancestors 'self' https://vercel.live";
+
+    const cspHeader = `
+      default-src 'self';
+      ${scriptSrc};
+      ${styleSrc};
+      ${imgSrc};
+      ${fontSrc};
+      ${connectSrc};
+      ${frameSrc};
+      ${frameAncestors};
+      form-action 'self';
+      base-uri 'self';
+      object-src 'none';
+      ${isProduction ? 'upgrade-insecure-requests;' : ''}
+    `.replace(/\s{2,}/g, ' ').trim();
+
+    const securityHeaders = [
+      { key: 'Content-Security-Policy', value: cspHeader },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+      { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+      { key: 'X-DNS-Prefetch-Control', value: 'off' },
+      { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+    ];
+
     return [
+      {
+        source: '/((?!_next/static|_next/image|favicon.ico).*)',
+        headers: securityHeaders,
+      },
+      {
+        source: '/(admin|api|auth|subscribe|offline)(.*)',
+        headers: [
+          {
+            key: 'X-Robots-Tag',
+            value: 'noindex, nofollow, noarchive',
+          },
+        ],
+      },
       {
         source: '/images/:path*',
         headers: [

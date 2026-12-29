@@ -1,7 +1,7 @@
-﻿import React from 'react';
+import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { getPaginatedPublishedPosts } from '@/lib/queries';
+import { getPaginatedPublishedPostsList } from '@/lib/queries';
 import { EntryRow } from '@/components/entry-row';
 import { BackButton } from '@/components/back-button';
 import { RevealOnScroll } from '@/components/motion-primitives';
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/writings' },
 };
 
-export const revalidate = 60;
+export const revalidate = 1800;
 
 interface PageProps {
   searchParams: Promise<{ cursor?: string }>;
@@ -20,7 +20,7 @@ interface PageProps {
 
 export default async function AllWritingsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const { items, nextCursor } = await getPaginatedPublishedPosts(params.cursor, 12);
+  const { items, nextCursor } = await getPaginatedPublishedPostsList(params.cursor, 12);
 
   return (
     <div className="max-w-[760px] mx-auto py-2 sm:py-6">

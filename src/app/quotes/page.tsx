@@ -1,10 +1,10 @@
-﻿import React from 'react';
+import React from 'react';
 import { Metadata } from 'next';
 import { SectionIndex } from '@/components/section-index';
 import { getSiteSettings } from '@/lib/queries';
 import { getCategoryByKind } from '@/lib/categories';
 
-export const revalidate = 60;
+export const revalidate = 1800;
 interface PageProps { searchParams: Promise<{ cursor?: string }>; }
 
 export async function generateMetadata(): Promise<Metadata> {
