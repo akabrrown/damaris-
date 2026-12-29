@@ -191,6 +191,41 @@ export async function checkCommentRateLimit(ip: string): Promise<RateLimitResult
   }
 }
 
+let pushLimiter: Ratelimit | null = null;
+
+function getPushLimiter(redis: Redis): Ratelimit {
+  if (!pushLimiter) {
+    pushLimiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(20, '10 m'),
+      prefix: 'writers:push_ip',
+      ephemeralCache,
+    });
+  }
+  return pushLimiter;
+}
+
+/**
+ * Checks rate limit for Web Push subscribe/unsubscribe requests:
+ * - 20 requests per IP per 10 minutes
+ */
+export async function checkPushRateLimit(ip: string): Promise<RateLimitResult> {
+  const redis = getRedis();
+
+  if (!redis) {
+    return inMemoryRateLimit(`push_ip_${ip}`, 20, 600);
+  }
+
+  try {
+    const res = await getPushLimiter(redis).limit(ip);
+    return { success: res.success, reset: res.reset };
+  } catch (error) {
+    tripRedisCircuit();
+    console.error('[RateLimit Warning] Upstash Redis call failed for push check, using graceful fallback:', error);
+    return inMemoryRateLimit(`push_ip_${ip}`, 20, 600);
+  }
+}
+
 /**
  * Checks rate limit for confirmation token attempts:
  * - 20 requests per IP per hour

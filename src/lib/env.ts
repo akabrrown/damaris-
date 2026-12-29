@@ -14,6 +14,9 @@ const envSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional().default('dummy_redis_token'),
   UNSUBSCRIBE_HMAC_SECRET: z.string().min(16).default('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'),
   NEXT_PUBLIC_SITE_URL: z.string().url().default('https://carolinedamaris.vercel.app'),
+  NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional().default(''),
+  VAPID_SUBJECT: z.string().optional().default(''),
+  VAPID_PRIVATE_KEY: z.string().optional().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -46,6 +49,9 @@ export function getEnv(): Env {
     UPSTASH_REDIS_REST_TOKEN: cleanEnv(process.env.UPSTASH_REDIS_REST_TOKEN),
     UNSUBSCRIBE_HMAC_SECRET: cleanEnv(process.env.UNSUBSCRIBE_HMAC_SECRET),
     NEXT_PUBLIC_SITE_URL: cleanEnv(process.env.NEXT_PUBLIC_SITE_URL),
+    NEXT_PUBLIC_VAPID_PUBLIC_KEY: cleanEnv(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY),
+    VAPID_SUBJECT: cleanEnv(process.env.VAPID_SUBJECT),
+    VAPID_PRIVATE_KEY: cleanEnv(process.env.VAPID_PRIVATE_KEY),
   });
 
   if (!result.success) {
@@ -67,6 +73,9 @@ export function getEnv(): Env {
         UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN || 'dummy_token',
         UNSUBSCRIBE_HMAC_SECRET: process.env.UNSUBSCRIBE_HMAC_SECRET || '0123456789abcdef0123456789abcdef',
         NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+        NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '',
+        VAPID_SUBJECT: process.env.VAPID_SUBJECT || '',
+        VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || '',
       };
       return parsedEnv;
     }

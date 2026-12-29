@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { getEnv } from '@/lib/env';
 import { logger } from '@/lib/logger';
 import { processNotificationDeliveries } from '@/lib/notification-worker';
+import { sendPushNotificationToAll } from '@/lib/web-push';
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -53,6 +54,32 @@ export async function retryFailedDeliveriesAction(notificationId: string) {
 
   revalidatePath('/admin/notifications');
   return { success: true };
+}
+
+export async function sendTestPushAction() {
+  await requireAdmin();
+
+  const result = await sendPushNotificationToAll({
+    title: 'Caroline Damaris Donkor',
+    body: 'Browser push alerts are working.',
+    url: '/',
+    tag: 'admin-test-push',
+  });
+
+  try {
+    const { recordAuditLog } = await import('@/lib/audit');
+    await recordAuditLog({
+      action: 'push.test_sent',
+      resource_type: 'notification',
+      resource_id: 'web-push',
+      description: `Sent test push (${result.sent}/${result.total} delivered, ${result.removed} expired removed)`,
+    });
+  } catch {
+    // Non-blocking
+  }
+
+  revalidatePath('/admin/notifications');
+  return result;
 }
 
 export async function sendNotificationNowAction(notificationId: string) {

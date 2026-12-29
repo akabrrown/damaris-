@@ -4,6 +4,7 @@ import { getEnv } from '@/lib/env';
 import { buildNotificationEmail } from '@/lib/email-templates';
 import { generateUnsubscribeToken } from '@/lib/tokens';
 import { getPiecePath } from '@/lib/routing';
+import { sendPushNotificationToAll } from '@/lib/web-push';
 import { Resend } from 'resend';
 
 
@@ -50,11 +51,56 @@ export async function processNotificationDeliveries(
     };
   }
 
-  // 2. Mark processing
+  // 2. Mark processing (capture whether this is the initial run to avoid duplicate push alerts on retries)
+  const isInitialDispatch = notification.status === 'queued' || notification.status === 'pending';
+
   await supabase
     .from('notifications')
     .update({ status: 'processing' })
     .eq('id', notificationId);
+
+  const isPost = !!notification.post_id && notification.posts;
+  const isBook = !!notification.book_id && notification.books;
+
+  const postObj = notification.posts as unknown as {
+    id: string;
+    kind: string;
+    title: string | null;
+    slug: string;
+    body_md: string;
+    excerpt: string | null;
+  };
+  const bookObj = notification.books as unknown as {
+    id: string;
+    title: string;
+    slug: string;
+    synopsis_md: string;
+  };
+
+  const pieceTitle = isPost ? (postObj.title || 'Untitled') : isBook ? bookObj.title : 'New Publication';
+  const pieceKind = isPost ? postObj.kind : 'book';
+  const pieceSlug = isPost ? postObj.slug : bookObj.slug;
+  const piecePath = getPiecePath(pieceKind, pieceSlug);
+
+  // 2b. Dispatch Web Push alerts once per publication (non-blocking; runs even if 0 email subscribers)
+  if (isInitialDispatch) {
+    try {
+      const pushBody = isPost
+        ? (postObj.excerpt || postObj.body_md.replace(/\s+/g, ' ').slice(0, 140))
+        : bookObj.synopsis_md.replace(/\s+/g, ' ').slice(0, 140);
+      await sendPushNotificationToAll({
+        title: pieceTitle,
+        body: pushBody,
+        url: piecePath,
+        tag: `notification-${notificationId}`,
+      });
+    } catch (pushErr) {
+      logger.warn('WebPush', 'Push dispatch failed during publish worker', {
+        notificationId,
+        error: pushErr instanceof Error ? pushErr.message : String(pushErr),
+      });
+    }
+  }
 
   // 3. Idempotently populate notification_deliveries for all confirmed subscribers
   const { data: confirmedSubscribers } = await supabase
@@ -111,28 +157,7 @@ export async function processNotificationDeliveries(
   const authorName = settings?.author_name || 'Caroline Damaris Donkor';
   const siteTitle = settings?.site_title || 'Carolinedamaris';
 
-  const isPost = !!notification.post_id && notification.posts;
-  const isBook = !!notification.book_id && notification.books;
-
-  const postObj = notification.posts as unknown as {
-    id: string;
-    kind: string;
-    title: string | null;
-    slug: string;
-    body_md: string;
-    excerpt: string | null;
-  };
-  const bookObj = notification.books as unknown as {
-    id: string;
-    title: string;
-    slug: string;
-    synopsis_md: string;
-  };
-
-  const pieceTitle = isPost ? (postObj.title || 'Untitled') : isBook ? bookObj.title : 'New Publication';
-  const pieceKind = isPost ? postObj.kind : 'book';
-  const pieceSlug = isPost ? postObj.slug : bookObj.slug;
-  const pieceUrl = `${env.NEXT_PUBLIC_SITE_URL}${getPiecePath(pieceKind, pieceSlug)}`;
+  const pieceUrl = `${env.NEXT_PUBLIC_SITE_URL}${piecePath}`;
 
 
   const resend = env.RESEND_API_KEY && !env.RESEND_API_KEY.includes('dummy')

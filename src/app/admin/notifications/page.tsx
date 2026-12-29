@@ -2,6 +2,8 @@ import React from 'react';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import { NotificationActionButtons } from '@/components/notification-action-buttons';
+import { AdminPushTestCard } from '@/components/admin-push-test-card';
+import { getPushSubscriptionCount, isWebPushConfigured } from '@/lib/web-push';
 
 export default async function AdminNotificationsPage() {
   const supabase = await createClient();
@@ -12,21 +14,25 @@ export default async function AdminNotificationsPage() {
   const { data: isAdmin } = await supabase.rpc('is_admin');
   if (!isAdmin) redirect('/admin/login');
 
-  // Load notifications with delivery counts
-  const { data: notifications } = await supabase
-    .from('notifications')
-    .select(`
-      id,
-      status,
-      created_at,
-      completed_at,
-      post_id,
-      book_id,
-      posts (title, kind),
-      books (title),
-      notification_deliveries (id, status, attempts, last_error)
-    `)
-    .order('created_at', { ascending: false });
+  // Load notifications with delivery counts + Web Push count
+  const [{ data: notifications }, pushSubscriberCount] = await Promise.all([
+    supabase
+      .from('notifications')
+      .select(`
+        id,
+        status,
+        created_at,
+        completed_at,
+        post_id,
+        book_id,
+        posts (title, kind),
+        books (title),
+        notification_deliveries (id, status, attempts, last_error)
+      `)
+      .order('created_at', { ascending: false }),
+    getPushSubscriptionCount(),
+  ]);
+  const pushConfigured = isWebPushConfigured();
 
   return (
     <div className="space-y-6">
@@ -38,6 +44,11 @@ export default async function AdminNotificationsPage() {
           Review subscriber email delivery logs, retry failed messages, and monitor outbox status.
         </p>
       </div>
+
+      <AdminPushTestCard
+        configured={pushConfigured}
+        subscriberCount={pushSubscriberCount}
+      />
 
       {notifications && notifications.length > 0 ? (
         <div className="space-y-6">

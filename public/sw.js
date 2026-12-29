@@ -88,3 +88,74 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
+
+// Web Push notification display
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'Caroline Damaris Donkor',
+    body: 'A new piece has been published.',
+    url: '/',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: 'new-writing',
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        ...payload,
+        ...parsed,
+      };
+    } catch {
+      const text = event.data.text();
+      if (text) payload.body = text;
+    }
+  }
+
+  const safeUrl =
+    typeof payload.url === 'string' && payload.url.startsWith('/') && !payload.url.startsWith('//')
+      ? payload.url
+      : '/';
+
+  event.waitUntil(
+    self.registration.showNotification(String(payload.title || 'Caroline Damaris Donkor'), {
+      body: String(payload.body || ''),
+      icon: payload.icon || '/icons/icon-192.png',
+      badge: payload.badge || '/icons/icon-192.png',
+      tag: payload.tag || 'new-writing',
+      data: { url: safeUrl },
+    })
+  );
+});
+
+// Open or focus target page when reader taps the notification
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const rawUrl = event.notification.data && event.notification.data.url;
+  const targetPath =
+    typeof rawUrl === 'string' && rawUrl.startsWith('/') && !rawUrl.startsWith('//')
+      ? rawUrl
+      : '/';
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url === targetUrl && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && 'navigate' in client && 'focus' in client) {
+          return client.navigate(targetUrl).then((navigated) => (navigated ? navigated.focus() : undefined));
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
+});

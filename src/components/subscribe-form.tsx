@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useTransition } from 'react';
 import { BookOpen } from 'lucide-react';
+import { PushNotificationToggle } from './push-notification-toggle';
 
 interface SubscribeFormProps {
   layout?: 'panel' | 'compact' | 'banner';
@@ -151,6 +152,7 @@ export function SubscribeForm({
                 {message}
               </p>
             )}
+            <PushNotificationToggle compact />
           </div>
         </div>
       </section>
@@ -246,6 +248,7 @@ export function SubscribeForm({
         </a>{' '}
         &middot; No spam, ever.
       </p>
+      <PushNotificationToggle />
     </div>
   );
 }
