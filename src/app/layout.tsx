@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Newsreader, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 import { PublicHeader } from '@/components/public-header';
@@ -6,6 +6,7 @@ import { PublicFooter } from '@/components/public-footer';
 import { PageViewBeacon } from '@/components/page-view-beacon';
 import { SplashScreen } from '@/components/splash-screen';
 import { PwaRegister } from '@/components/pwa-register';
+import { PwaInstallPrompt } from '@/components/pwa-install-prompt';
 import { JsonLd } from '@/components/json-ld';
 import { getSiteSettings } from '@/lib/queries';
 import { getCategoryConfig } from '@/lib/categories';
@@ -169,6 +170,7 @@ export default async function RootLayout({
         <JsonLd data={structuredData} />
         <SplashScreen />
         <PwaRegister />
+        <PwaInstallPrompt />
         <PageViewBeacon />
         <a
           href="#main-content"
